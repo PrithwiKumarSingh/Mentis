@@ -268,7 +268,7 @@ app.get("/api/v1/brain/:shareLink",async (req,res)=>{
     // userID
     const content = await contentModel.find({
         userId : link.userId
-    })
+    }).sort({createdAt:-1})
 
     const user = await User.findOne({
         _id: link.userId
