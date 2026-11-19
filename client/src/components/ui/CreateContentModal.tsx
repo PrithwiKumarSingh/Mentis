@@ -93,10 +93,7 @@ export function CreateContentModal({open, onClose,refresh}: {
         border
         border-violet-400/20
         bg-white
-        dark:bg-linear-to-br
-        from-violet-950/90
-        via-[#121426]
-        to-[#080914]
+        dark:bg-[#0C1227]
         p-6
         shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)]
       "

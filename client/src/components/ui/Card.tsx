@@ -37,9 +37,10 @@ interface CardProps{
     wordCount? : number
     summaries? : SummaryData
     readingTime? : number
+    isShare? : boolean
 }
 
-export function Card({type, link, title, metadata, _id, createdAt, isTrash,deletedAt, trashRefresh, refresh, summaries, readingTime,wordCount}: CardProps){
+export function Card({type, link, title, metadata, _id, createdAt, isTrash,deletedAt, isShare, trashRefresh, refresh, summaries, readingTime,wordCount}: CardProps){
     const [shareModel, setShareModel] = useState(false);
     const [loading, setLoading] = useState(false)
     const [recover, setRecover] = useState(false)
@@ -201,6 +202,12 @@ export function Card({type, link, title, metadata, _id, createdAt, isTrash,delet
                     
                 </div>
 
+
+                        : isShare ? <div className="flex gap-2">
+                            <Tooltip text="Ai summery">
+                        <AISummaryButton onClick={()=>setOpenSummary(true)}/>
+                            </Tooltip>
+                        </div>
 
                         : <div className="flex gap-2">
                             <div >

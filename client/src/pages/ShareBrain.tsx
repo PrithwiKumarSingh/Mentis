@@ -8,21 +8,9 @@ import { Card } from "../components/ui/Card"
 import { DashboardShimmer } from "../components/Shimmer/DashboardShimmer";
 import { LuBrainCircuit } from "react-icons/lu";
 import { MdMenu } from "react-icons/md";
+import type {Content} from "../types/content"
 
 
-
-interface Content {
-  _id: string;
-  title: string;
-  type: string;
-  link: string;
-  metadata?: {
-    title?: string;
-    description?: string;
-    image?: string;
-  };
-  createdAt: string;
-}
 
 interface BrainData {
   username: string;
@@ -134,6 +122,7 @@ export default function ShareBrain() {
             metadata={metadata}
             link={link}
             createdAt={createdAt}
+            isShare={true}
           />
           )
         }

@@ -232,7 +232,7 @@ if(authenticated == false){
                 filter={filter} 
                 setFilter={setFilter} 
                 username={user?.name ?? 'User'} 
-                loggedout={true}
+                loggedout={false}
                 onClose={()=>setSidebarOpen(false)}
                 />
                 
@@ -313,7 +313,7 @@ if(authenticated == false){
   </div>
         {
           filteredContent.length > 0 ?  <div className='grid grid-cols-1 md:grid-cols-1 xl:grid-cols-3 2xl:grid-cols-4 gap-8 mt-8'> {
-      filteredContent.map(({title,type,link, _id, metadata, createdAt, deletedAt,ai,readingTime,wordCount})=><Card 
+      filteredContent.map(({title,type,link, _id, metadata, createdAt, deletedAt,ai, suman,readingTime,wordCount})=><Card 
                 key={_id} 
                 title={title} 
                 type={type}
