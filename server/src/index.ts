@@ -15,7 +15,7 @@ import {FRONTEND_URL} from './config/config'
 import ogs from 'open-graph-scraper'
 import googleAuthRouter from "./routes/googleAuth";
 import { processExtraction } from "./services/processing";
-import { deleteUser } from "./services/user.service";
+import { AccountNotFoundError, deleteUser } from "./services/user.service";
 import bcrypt from "bcrypt"
 
 const app = express();
@@ -26,46 +26,46 @@ app.use(cors({ origin: FRONTEND_URL, credentials:true}));
 
 app.use("/api/auth", googleAuthRouter)
 
-app.post("/api/v1/signup",async (req,res)=> {
-    const email = req.body.email;
-    const password = req.body.password;
+app.post("/api/v1/signup", async (req, res) => {
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const password = typeof body.password === "string" ? body.password : "";
 
-    if (!email || !password) {
-      return res.status(400).json({
-        message: "All fields are required",
-      });
+  if (!email || !password) {
+    return res.status(400).json({ message: "Email and password are required" });
+  }
+
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ message: "Enter a valid email address" });
+  }
+
+  if (Buffer.byteLength(password, "utf8") > 72) {
+    return res.status(400).json({ message: "Password exceeds the supported length" });
+  }
+
+  try {
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(409).json({ message: "Email already registered" });
     }
 
-    try{
-        const existingUser = await User.findOne({
-            email: email.toLowerCase().trim(),
-        });
+    const hashedPassword = await bcrypt.hash(password, 12);
+    const name = email.replace(/@.*$/, "").replace(/\d/g, "");
+    const user = await User.create({ name, email, password: hashedPassword });
 
-        if (existingUser) {
-            return res.status(409).json({
-                message: "Email already registered",
-            });
-        }
-
-        const hashedPassword = await bcrypt.hash(password, 12)
-        const name = email.replace(/@.*$/, "").replace(/\d/g, "");
-
-        const user = await User.create({
-            name,
-            email,
-            password : hashedPassword
-        })
-        res.status(200).json({
-            message : "user signup successfully",
-            email: user.email,
-        })
-    }catch(e){
-        console.log(`Signup Error: ${e}`)
-        res.status(411).json({
-            message:"Signup failed!"
-        })
+    return res.status(201).json({
+      message: "user signup successfully",
+      email: user.email,
+    });
+  } catch (error: any) {
+    if (error?.code === 11000) {
+      return res.status(409).json({ message: "Email already registered" });
     }
-})
+
+    console.error("Signup Error:", error);
+    return res.status(500).json({ message: "Signup failed!" });
+  }
+});
 
 app.post("/api/v1/signin",async (req,res)=> {
     const email = req.body.email;
@@ -380,6 +380,13 @@ app.delete("/delete-account", userMiddleware, async (req, res) => {
       message: "Account deleted successfully",
     });
   } catch (error) {
+    if (error instanceof AccountNotFoundError) {
+      return res.status(404).json({
+        success: false,
+        message: "Account not found",
+      });
+    }
+
     console.error("Account deletion error:", error);
 
     return res.status(500).json({
@@ -399,11 +406,12 @@ app.delete("/delete-account", userMiddleware, async (req, res) => {
 
 
 
-main().then(()=>  {
-    app.listen(3000,()=>{
-    console.log("Server Started On Port : 3000")
-    })
-}).catch((e:any)=>{
+main().then(() => {
+  const port = Number(process.env.PORT) || 3000;
+  app.listen(port, "0.0.0.0", () => {
+    console.log(`Server Started On Port : ${port}`)
+  });
+}).catch((e: any) => {
     console.log("Error : "+e)
 })
 
