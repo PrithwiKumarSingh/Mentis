@@ -6,5 +6,4 @@ export async function scraper({link }: {link: string}) {
         url: link
     });
 
-    console.log(result);
 }

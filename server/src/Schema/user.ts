@@ -4,13 +4,12 @@ const userSchema = new Schema(
   {
     googleId: {
       type: String,
-      required: true,
+      sparse:true,
       unique: true,
     },
 
     name: {
       type: String,
-      required: true,
       trim: true,
     },
 
@@ -21,7 +20,11 @@ const userSchema = new Schema(
       lowercase: true,
       trim: true,
     },
+    password: {
+      type: String,
+      select: false
 
+    },
     avatar: {
       type: String,
       default: "",

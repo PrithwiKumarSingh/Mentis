@@ -53,7 +53,6 @@ export async function processExtraction(contentId: string) {
         await content.save();
         await generateSummary(content._id.toString());
 
-        console.log("Article extracted successfully");
     } catch (error) {
         console.error(error);
 

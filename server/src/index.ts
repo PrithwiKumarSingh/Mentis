@@ -15,6 +15,8 @@ import {FRONTEND_URL} from './config/config'
 import ogs from 'open-graph-scraper'
 import googleAuthRouter from "./routes/googleAuth";
 import { processExtraction } from "./services/processing";
+import { deleteUser } from "./services/user.service";
+import bcrypt from "bcrypt"
 
 const app = express();
 app.use(express.json());
@@ -24,61 +26,93 @@ app.use(cors({ origin: FRONTEND_URL, credentials:true}));
 
 app.use("/api/auth", googleAuthRouter)
 
-// app.post("/api/v1/signup",async (req,res)=> {
-//     const username = req.body.username;
-//     const password = req.body.password;
+app.post("/api/v1/signup",async (req,res)=> {
+    const email = req.body.email;
+    const password = req.body.password;
 
-//     try{
-//         await User.create({
-//             username : username,
-//             password : password
-//         })
+    if (!email || !password) {
+      return res.status(400).json({
+        message: "All fields are required",
+      });
+    }
 
-//         res.status(200).json({
-//             message : "user signup successfully"
-//         })
-//     }catch(e){
-//         res.status(411).json({
-//             message:"user already exits !"
-//         })
-//     }
-// })
-// app.post("/api/v1/signin",async (req,res)=> {
-//     const username = req.body.username;
-//     const password = req.body.password;
+    try{
+        const existingUser = await User.findOne({
+            email: email.toLowerCase().trim(),
+        });
 
-//     try{
-//         const existingUser = await User.findOne({username, password});
+        if (existingUser) {
+            return res.status(409).json({
+                message: "Email already registered",
+            });
+        }
 
-//         if(!existingUser){
-//             return res.status(403).json({
-//                 message:"Invalid Credentials"
-//             })
-//         }
+        const hashedPassword = await bcrypt.hash(password, 12)
+        const name = email.replace(/@.*$/, "").replace(/\d/g, "");
 
-//         const token = jwt.sign({
-//                 id : existingUser._id
-//             },JWT_PASSWORD)
+        const user = await User.create({
+            name,
+            email,
+            password : hashedPassword
+        })
+        res.status(200).json({
+            message : "user signup successfully",
+            email: user.email,
+        })
+    }catch(e){
+        console.log(`Signup Error: ${e}`)
+        res.status(411).json({
+            message:"Signup failed!"
+        })
+    }
+})
 
-//             res.cookie("token", token, {
-//                 httpOnly:true, 
-//                 secure: true,
-//                 sameSite: "none"
-//             });
+app.post("/api/v1/signin",async (req,res)=> {
+    const email = req.body.email;
+    const password = req.body.password;
 
-//             res.status(200).json({
-//                 username,
-//                 token,
-//                 message:"Signin Successfully"
-//             })
+    try{
+        const user = await User.findOne({
+            email: email.toLowerCase().trim()
+        }).select("+password");
 
-//     }catch(e){
-//         res.status(500).json({
-//             message: "Unknown error occurred"
-//         })
-//     } 
+        if (!user || !user.password) {
+            return res.status(401).json({
+                message: "Invalid email or password",
+            });
+            }
 
-// })
+        const isPasswordValid = await bcrypt.compare(password, user.password)
+
+        if (!isPasswordValid) {
+            return res.status(401).json({
+                message: "Invalid email or password",
+            });
+        }
+
+        const token = jwt.sign({
+                id : user._id
+            },JWT_PASSWORD)
+
+            res.cookie("token", token, {
+                httpOnly:true, 
+                secure: true,
+                sameSite: "none"
+            });
+
+            res.status(200).json({
+                email,
+                token,
+                message:"Signin Successfully"
+            })
+
+    }catch(e){
+        res.status(500).json({
+            message: "Unknown error occurred"
+        })
+    } 
+
+})
 
 app.post("/api/v1/logout", (req, res) => {
   res.clearCookie("token", {
@@ -109,7 +143,6 @@ app.post("/api/v1/content",userMiddleware , async (req,res)=> {
         const {result} = await ogs({
             url : link
         })
-        console.log(result);
         const data = await contentModel.create({
             type,
             title,
@@ -337,6 +370,25 @@ app.delete("/api/v1/trash", userMiddleware, async(req,res)=>{
     }
 })
 
+// delete user accounts 
+app.delete("/delete-account", userMiddleware, async (req, res) => {
+  try {
+    await deleteUser(req.userId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Account deleted successfully",
+    });
+  } catch (error) {
+    console.error("Account deletion error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Account deletion failed",
+    });
+  }
+});
+
 
 
 // app.get("/api/v1/brain/:shareContent", (req,res)=>{
@@ -354,3 +406,5 @@ main().then(()=>  {
 }).catch((e:any)=>{
     console.log("Error : "+e)
 })
+
+
