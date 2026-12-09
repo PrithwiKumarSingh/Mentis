@@ -217,7 +217,7 @@ if(authenticated == false){
             <Sidebar 
                 filter={filter} 
                 setFilter={setFilter} 
-                loggedout={false}
+                loggedout={true}
                 onClose={()=>setSidebarOpen(false)}
                 />
                 

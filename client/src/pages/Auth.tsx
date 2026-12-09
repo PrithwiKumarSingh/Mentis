@@ -144,7 +144,7 @@ export default function Auth() {
           <div className=" grid h-12 w-12 place-items-center rounded-2xl bg-violet-100 text-[#5046E4] dark:bg-violet-500/15 dark:text-violet-300">
             <LuBrain size={27} />
           </div>
-          <h1 className="text-6xl text-start font-bold  text-slate-900 dark:text-white sm:text-3xl">
+          <h1 className=" text-3xl md:text-4xl lg:text-4xl text-start font-bold  text-slate-900 dark:text-white sm:text-3xl">
             Mentis
           </h1>
           </div>
