@@ -12,7 +12,7 @@ interface ButtonProps  {
     style? : string;
 }
 const VariantClasses = {
-    "primary" : "bg-[#5046E4] text-[#4C38E3] dark:text-white",
+    "primary" : "bg-[#5046E4] text-white",
     "secondary" : "bg-[#E0E7FF]  dark:text-black",
     "ternary" : "text-[#4138B8] border border-gray-400 ",
     "danger": "bg-red-500 text-white hover:bg-red-600",
@@ -22,7 +22,7 @@ const sizeStyles = {
     "md" : "px-4 py-2 text-xl", 
     "sm" : "px-2 py-1 text-sm"
 }
-const defaultStyle = " flex items-center rounded-lg gap-2 transition-all durataion-200 "
+const defaultStyle = "flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg transition-all duration-200 md:min-h-11"
 
 export function Button(props:ButtonProps){
 

@@ -127,8 +127,10 @@ export default function AISummaryModal({
             left-1/2
             top-1/2
             z-60
-            h-[92vh]
-            w-[95vw]
+            flex
+            flex-col
+            h-[calc(100dvh-1rem)]
+            w-[calc(100vw-1rem)]
             max-w-7xl
             -translate-x-1/2
             -translate-y-1/2
@@ -157,8 +159,12 @@ export default function AISummaryModal({
             justify-between
             border-b
             border-zinc-800
-            px-7
-            py-5
+            shrink-0
+            gap-3
+            px-4
+            py-3
+            sm:px-7
+            sm:py-5
           "
             >
               <div>
@@ -204,7 +210,8 @@ export default function AISummaryModal({
             <div
               className="
             flex
-            h-[calc(92vh-90px)]
+            min-h-0
+            flex-1
             flex-col
             lg:flex-row
           "
@@ -237,6 +244,8 @@ export default function AISummaryModal({
               <section
                 className="
               flex
+              min-h-0
+              min-w-0
               flex-1
               flex-col
               overflow-hidden
@@ -253,10 +262,15 @@ export default function AISummaryModal({
 
                 <div
                   className="
+                min-h-0
                 flex-1
+                min-w-0
                 overflow-y-auto
-                px-6
-                py-6 
+                break-words
+                px-3
+                py-4
+                sm:px-6
+                sm:py-6
               "
                 >
                   {activeTab ===

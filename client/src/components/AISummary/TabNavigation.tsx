@@ -90,7 +90,9 @@ export default function TabNavigation({
                             shrink-0
                             items-center
                             gap-2
-                            px-5
+                            min-h-11
+                            px-3
+                            sm:px-5
                             py-4
                             text-sm
                             font-medium

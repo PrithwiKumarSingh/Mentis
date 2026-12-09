@@ -45,9 +45,9 @@ export default function DetailsTab({
 
             {/* Header */}
 
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex flex-wrap items-start justify-between gap-4">
 
-                <div className="flex items-center gap-4">
+                    <div className="flex min-w-0 items-center gap-3 sm:gap-4">
 
                     <div
                         className="
@@ -73,7 +73,8 @@ export default function DetailsTab({
 
                         <h2
                             className="
-                            text-2xl
+                            text-xl
+                            sm:text-2xl
                             font-bold
                             text-zinc-900
                             dark:text-white
@@ -150,7 +151,8 @@ export default function DetailsTab({
 
                 bg-white
 
-                p-8
+                p-4
+                sm:p-8
 
                 shadow-sm
 
@@ -176,7 +178,7 @@ export default function DetailsTab({
                             transition={{
                                 delay: index * .08,
                             }}
-                            className="
+                            className="break-words
                                 leading-8
 
                                 text-zinc-700

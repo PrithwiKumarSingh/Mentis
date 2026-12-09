@@ -70,8 +70,9 @@ export default function OverviewTab({
                         via-fuchsia-500/10
                         to-cyan-500/10
 
-                        px-6
+                        px-4
                         py-5
+                        sm:px-6
 
                         dark:border-zinc-800
                     "
@@ -134,7 +135,7 @@ export default function OverviewTab({
 
                 {/* Body */}
 
-                <div className="p-7 text-slate-200">
+                <div className="break-words p-4 text-slate-200 sm:p-7">
                     {
                         summary.short ? <Typewriter
                         text={summary.short}

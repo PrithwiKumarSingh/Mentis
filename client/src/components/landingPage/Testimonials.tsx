@@ -28,7 +28,7 @@ export function Testimonials(){
         }
     ]
     return (
-            <div className="md:px-26 text-center">
+            <div className="text-center md:px-8 xl:px-20">
                 <div className="text-3xl font-semibold my-10">
                     Loved by learners and builders
                 </div>

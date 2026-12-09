@@ -47,12 +47,12 @@ export default function Signup(){
 
 
     return (
-        <div className="h-screen w-screen flex items-center justify-center bg-[#dbd8d8]">
+        <div className="flex min-h-dvh w-full items-center justify-center bg-[#dbd8d8] p-4 sm:p-8">
             <motion.div 
                 initial={{ opacity: 0, y: 40 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6 }}
-             className="flex flex-col bg-white p-8 rounded-xl">
+             className="flex w-full max-w-md flex-col rounded-xl bg-white p-5 sm:p-8">
                 <div className="text-3xl font-bold text-blue-400">
                     Sign up
                 </div>

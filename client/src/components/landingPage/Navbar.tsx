@@ -5,7 +5,7 @@ import { Button } from "../ui/Button";
 
 export function Navbar(){
     return (
-        <div className="flex justify-between items-center w-full gap-12 pt-4 md:py-8 ">
+        <div className="flex justify-between items-center w-full gap-3 pt-4 sm:gap-6 md:py-8 lg:gap-12 ">
                     <div className="flex items-center gap-2">
                         <div className="text-[#614DEE] font-extrabold">
                             {
@@ -34,7 +34,7 @@ export function Navbar(){
                     <div className="md:hidden flex  items-center">
                         <ThemeToggle/>
                         <Link to={"/auth/google"}>
-                        <button className="text-sm font-semibold bg-[#4C38E3] px-3 py-1 rounded">
+                        <button className="min-h-11 rounded-lg bg-[#4C38E3] px-3 py-2 text-sm font-semibold text-white">
                             Join
                         </button>
                         </Link>

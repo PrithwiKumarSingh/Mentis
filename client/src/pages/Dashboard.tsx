@@ -129,19 +129,18 @@ if(authenticated == false){
 
   return (
   
-    <div className='min-h-screen bg-[#F9FBFC] dark:bg-linear-to-bl from-slate-900 to-[#06071B] w-full md:p-4  '>
-        <div className='h-screen hidden md:block w-72 bg-white border border-gray-200 dark:border-none  top-0 left-0 fixed dark:bg-linear-to-bl from-[#06071B] to-[#06071B]'>{
+    <div className='min-h-dvh w-full overflow-x-hidden bg-[#F9FBFC] dark:bg-linear-to-bl from-slate-900 to-[#06071B] md:p-4'>
+        <div className='fixed inset-y-0 left-0 hidden h-dvh w-72 border border-gray-200 bg-white dark:border-none dark:bg-linear-to-bl from-[#06071B] to-[#06071B] md:block'>{
            <Sidebar 
                 filter={filter} 
                 setFilter={setFilter} 
-                username={user?.name ?? "User"} 
                 loggedout={true}/>
           }
             
 
         </div>
 
-   <div className='p-4 md:ml-72 sm:pl-10 h-1vh '>
+   <main className='w-full min-w-0 p-3 sm:p-4 md:ml-72 md:w-[calc(100%-18rem)] md:px-6 lg:px-8'>
     <CreateContentModal open={openModal} onClose={()=>{setOpneModal(false)}} refresh={refresh}/>
       {
         hash && 
@@ -151,30 +150,21 @@ if(authenticated == false){
 
 
       {/* Navbar  */}
-      <div className='md:hidden mb-4 flex justify-between dark:text-white'>
-        <div onClick={()=>setSidebarOpen(true)} className='flex items-center gap-2'>
-          {
-            <MdMenu size={32} />
-          }
-          <div className='flex items-center gap-1'>
-        <div className="dark:text-white flex relative ml-4 min-w-0 w-full max-w-md">
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="
-            w-full min-w-0
-            outline outline-gray-300 dark:outline-lime-50
-            rounded px-2 py-2 pr-14 truncate
-          "
-          type="text"
-          placeholder="Search anything..."
-        />
-      </div>  
-
-        </div>
+      <div className='relative mb-4 flex min-w-0 flex-wrap items-center justify-between gap-3 dark:text-white md:hidden'>
+        <button type="button" aria-label="Open navigation" onClick={()=>setSidebarOpen(true)} className='flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-white/10'>
+          <MdMenu size={32} />
+        </button>
+        <div className="flex min-w-0 flex-1">
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full min-w-0 truncate rounded px-2 py-2 outline outline-gray-300 dark:outline-lime-50"
+            type="text"
+            placeholder="Search anything..."
+          />
         </div>
         
-        <div className='flex items-center gap-2'>
+        <div className='flex shrink-0 items-center gap-2'>
           <Button 
           onClick={()=>{setOpneModal(true)}}
           variant='primary'
@@ -189,7 +179,7 @@ if(authenticated == false){
           text=" " 
           startIcon={<ShareIcon size='md'/>}
     ></Button>
-    <div ref={profileRef} className="relative h-14 w-14">
+    <div ref={profileRef} className="relative h-11 w-11">
   <button
     type="button"
     onClick={() => setOpenProfile(prev => !prev)}
@@ -205,7 +195,7 @@ if(authenticated == false){
   </button>
 
   {openProfile && (
-    <div className="absolute -right-15 -top-22 z-40">
+    <div className="absolute right-0 top-full z-50 mt-2">
       <ProfileDropdown
         user={{
           name: user?.name,
@@ -221,32 +211,28 @@ if(authenticated == false){
 </div>
         </div>
 
-        <div
-            className={`
-              fixed top-0 left-0 h-screen w-72 bg-white z-50 dark:bg-linear-to-bl from-[#06071B] to-[#06071B]
-              transform transition-transform duration-300
-              ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
-            `}
-          >
+        {sidebarOpen && <div className="fixed inset-0 z-50 md:hidden">
+          <button type="button" aria-label="Close navigation" onClick={()=>setSidebarOpen(false)} className="absolute inset-0 bg-black/40" />
+          <div className="relative h-dvh w-72 max-w-[85vw] bg-white shadow-xl dark:bg-[#06071B]">
             <Sidebar 
                 filter={filter} 
                 setFilter={setFilter} 
-                username={user?.name ?? 'User'} 
                 loggedout={false}
                 onClose={()=>setSidebarOpen(false)}
                 />
                 
           </div>
+        </div>}
                   
       </div>
 
 
-   <div className=' mr-8'>
+   <div className='mt-3 min-w-0'>
     {
       filter=="trash" ? <div 
                 className='bg-red-100 dark:bg-white/10 text-red-500 border border-white/20 p-4 w-full rounded-4xl text-center text-sm'>
          <span className='text-xl font-medium'>Caution:</span> Items moved to Trash will be permanently deleted after 30 days. You can restore them anytime before then.</div>
-      : <div className='md:flex justify-between items-center hidden gap-4 py-4 '>
+      : <div className='hidden items-center justify-between gap-4 py-4 md:flex'>
         <div className='dark:text-white  flex relative min-w-0 w-full max-w-xl'>
           <input
           value={search}
@@ -256,7 +242,7 @@ if(authenticated == false){
            placeholder='Search anything...'
             />
         </div>
-        <div className='md:flex gap-4'>
+        <div className='flex flex-wrap items-center gap-3'>
         <Button 
           style='dark:bg-white/10 text-white backdrop-blur-md border border-white/20 shadow-lg transition-all'
           onClick={()=>{setOpneModal(true)}}
@@ -273,7 +259,7 @@ if(authenticated == false){
           text="Share Brain" 
           startIcon={<ShareIcon size='md'/>}
     ></Button>
-     <div ref={profileRef} className="relative h-14 w-14">
+     <div ref={profileRef} className="relative h-12 w-12">
   <button
     type="button"
     onClick={() => setOpenProfile(prev => !prev)}
@@ -289,7 +275,7 @@ if(authenticated == false){
   </button>
 
   {openProfile && (
-    <div className="absolute -right-15 -top-22 z-40">
+    <div className="absolute right-0 top-full z-50 mt-2">
       <ProfileDropdown
         user={{
           name: user?.name,
@@ -310,9 +296,8 @@ if(authenticated == false){
 
     }
    
-  </div>
         {
-          filteredContent.length > 0 ?  <div className='grid grid-cols-1 md:grid-cols-1 xl:grid-cols-3 2xl:grid-cols-4 gap-8 mt-8'> {
+          filteredContent.length > 0 ?  <div className='mt-5 grid min-w-0 grid-cols-1 gap-4 md:grid-cols-1 lg:grid-cols-2 lg:gap-6 xl:grid-cols-4'> {
       filteredContent.map(({title,type,link, _id, metadata, createdAt, deletedAt,ai,readingTime,wordCount})=><Card 
                 key={_id} 
                 title={title} 
@@ -333,7 +318,7 @@ if(authenticated == false){
               )
       }
     </div> 
-    : <div className='dark:text-white h-[84vh] flex items-center justify-center text-xl font-medium'>
+    : <div className='flex min-h-[50vh] items-center justify-center px-4 text-center text-lg font-medium dark:text-white sm:text-xl'>
           {
             filter === "trash"
                   ? "Trash is empty"
@@ -345,6 +330,7 @@ if(authenticated == false){
         }
     
    </div>
-   </div>
+   </main>
+    </div>
   )
 }

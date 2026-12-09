@@ -34,12 +34,10 @@ export default function ShareBrain() {
   const [brainData, setBrainData] = useState<BrainData | null>(null)
 
   const { hash } = useParams()
-  console.log(hash);
 
   useEffect(() => {
     async function BrainData() {
       const response = await axios.get(`${BACKEND_URL}/api/v1/brain/${hash}`);
-      console.log(response);
       setBrainData(response.data);
     }
 
@@ -54,18 +52,18 @@ export default function ShareBrain() {
 
 
   return (
-    <div className="">
-      <div className='hidden md:block h-screen w-72 bg-white border-r dark:bg-linear-to-bl from-[#06071B] to-[#06071B]  border-gray-600 top-0 left-0 fixed'>
+    <div className="min-h-dvh w-full overflow-x-hidden">
+      <div className='fixed inset-y-0 left-0 hidden h-dvh w-72 border-r border-gray-600 bg-white dark:bg-linear-to-bl from-[#06071B] to-[#06071B] md:block'>
         <Sidebar filter={filter} setFilter={setFilter} loggedout={false} />
       </div>
 
-      <div className='p-4 md:p-16 md:ml-72 pl-10 bg-[#F9FBFC] min-h-full dark:bg-linear-to-bl from-slate-900 to-[#06071B]'>
-        <div className='md:hidden my-8 flex justify-between'>
-          <div onClick={() => setSidebarOpen(true)}>
+      <main className='min-h-dvh w-full min-w-0 bg-[#F9FBFC] p-3 dark:bg-linear-to-bl from-slate-900 to-[#06071B] sm:p-4 md:ml-72 md:w-[calc(100%-18rem)] md:px-6 lg:px-8 lg:py-8'>
+        <div className='relative my-2 flex flex-wrap items-center justify-between gap-3 md:hidden'>
+          <button type="button" aria-label="Open navigation" onClick={() => setSidebarOpen(true)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-white/10">
             {
               <MdMenu size={32} />
             }
-          </div>
+          </button>
           <div className='flex items-center gap-1'>
             <div className='text-blue-700'>
               {
@@ -76,30 +74,27 @@ export default function ShareBrain() {
               Mentis
             </div>
           </div>
-          <div className="bg-[#E0E7FF] px-4 py-2 rounded text-[#4138BA] cursor-pointer font-bold hover:scale-x-105 transition-all duration-150">
+          <div className="rounded bg-[#E0E7FF] px-3 py-2 text-sm font-bold text-[#4138BA] transition-all duration-150 sm:px-4">
             {
 
               "Save Brain"
             }
           </div>
-          <div
-            className={`
-                      fixed top-0 left-0 h-screen w-72 bg-white z-50
-                      transform transition-transform duration-300
-                      ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
-                    `}
-          >
+          {sidebarOpen && <div className="fixed inset-0 z-50 md:hidden">
+            <button type="button" aria-label="Close navigation" onClick={() => setSidebarOpen(false)} className="absolute inset-0 bg-black/40" />
+            <div className="relative h-dvh w-72 max-w-[85vw] bg-white shadow-xl dark:bg-[#06071B]">
             <Sidebar
               filter={filter}
               setFilter={setFilter}
               onClose={() => setSidebarOpen(false)}
             />
 
-          </div>
+            </div>
+          </div>}
 
         </div>
-        <div className="flex justify-between  mt-4 ">
-          <div className="bg-[#E0E7FF] px-4 py-2 rounded font-medium text-[#4138BA] ">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0 max-w-full wrap-break-word rounded bg-[#E0E7FF] px-3 py-2 font-medium text-[#4138BA] sm:px-4">
             {
 
               `Welcome to ${getFirstName(brainData.username)}'s Digital Brain`
@@ -113,7 +108,7 @@ export default function ShareBrain() {
           </div>
 
         </div>
-        <div className='grid grid-cols-1 md:grid-cols-1 xl:grid-cols-3 2xl:grid-cols-4 gap-8 mt-6 md:mt-10'> {
+        <div className='mt-5 grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4 md:mt-8'> {
           filteredContent.map(({ title, type, link, _id,ai, metadata, createdAt }) => <Card
             key={_id}
             title={title}
@@ -128,7 +123,7 @@ export default function ShareBrain() {
           )
         }
         </div>
-      </div>
+      </main>
     </div>
   )
 }

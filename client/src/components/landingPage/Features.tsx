@@ -41,7 +41,7 @@ export function Features(){
                         <div className="text-xl md:text-3xl font-semibold ">
                             All your content. One place.
                         </div>
-                        <div className="grid grid-cols-3 md:grid-cols-6 lg:grid-cols- gap-10 md:gap-34 ">
+                        <div className="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-6 sm:gap-x-6 md:gap-x-10">
                             {
                                 Contents.map(({color,Icon,text})=>(<ContentIcons 
                                     key={text}

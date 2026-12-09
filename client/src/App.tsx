@@ -20,6 +20,8 @@ const App = () => {
       <Routes>
           <Route path="/" element={<Index/>} />
           <Route path="/auth/google" element={<Auth/>}></Route>
+          <Route path="/signin" element={<Auth/>}></Route>
+          <Route path="/signup" element={<Auth/>}></Route>
           <Route path="/dashboard" element={<Dashboard/>}></Route>
           <Route path="/share/:hash" element={<ShareBrain/>} />
       </Routes>

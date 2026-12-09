@@ -3,7 +3,6 @@ import { BACKEND_URL } from "../../config";
 import { Twitter } from "../Embed/Twitter";
 import { Youtube } from "../Embed/Youtube";
 import { DeleteIcon } from "../icons/DeleteIcon";
-import { DocumentIcon } from "../icons/DocumentIcon";
 import { ShareIcon } from "../icons/ShareIcon";
 import { useState } from "react";
 import { ShareContentModel } from "./ShareContentModel";
@@ -14,12 +13,15 @@ import { formatDistanceToNow } from "date-fns";
 import AISummaryButton from "../AISummary/AISummaryButton";
 import AISummaryModal from "../AISummary/AISummaryModal";
 import type { SummaryData } from "../AISummary/AISummaryModal";
-import Tooltip from "./Tooltips";
+import { FiHash, FiTwitter, FiYoutube } from "react-icons/fi";
+import { IoLink } from "react-icons/io5";
+import { GrDocumentText } from "react-icons/gr";
 
 interface metadata{
     title? : string; 
     description?: string; 
     image? : string;
+    siteName?: string;
 }
 
 
@@ -39,6 +41,24 @@ interface CardProps{
     readingTime? : number
     isShare? : boolean
 }
+
+const contentTypeDetails: Record<string, { label: string; badge: string }> = {
+    link: { label: "Link", badge: "bg-emerald-500/15 text-emerald-300 ring-emerald-400/20" },
+    tweet: { label: "Tweet", badge: "bg-sky-500/15 text-sky-300 ring-sky-400/20" },
+    video: { label: "Video", badge: "bg-rose-500/15 text-rose-300 ring-rose-400/20" },
+    document: { label: "Document", badge: "bg-blue-500/15 text-blue-300 ring-blue-400/20" },
+    tag: { label: "Tag", badge: "bg-violet-500/15 text-violet-300 ring-violet-400/20" },
+};
+
+function ContentTypeIcon({ type }: { type: string }) {
+    if (type === "video") return <FiYoutube size={15} />;
+    if (type === "tweet") return <FiTwitter size={15} />;
+    if (type === "document") return <GrDocumentText size={15} />;
+    if (type === "tag") return <FiHash size={15} />;
+    return <IoLink size={15} />;
+}
+
+const actionButtonClass = "grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-[#090c1c]/70 text-slate-300 transition duration-200 hover:border-violet-400/40 hover:bg-violet-500/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 lg:h-9 lg:w-9 xl:h-8 xl:w-8 hover:cursor-pointer ";
 
 export function Card({type, link, title, metadata, _id, createdAt, isTrash,deletedAt, isShare, trashRefresh, refresh, summaries, readingTime,wordCount}: CardProps){
     const [shareModel, setShareModel] = useState(false);
@@ -160,157 +180,99 @@ export function Card({type, link, title, metadata, _id, createdAt, isTrash,delet
                 summaries && <AISummaryModal onClose={()=>setOpenSummary(false)} createdAt={createdAt} readingTime={readingTime ?? 0} wordCount={wordCount ?? 0} summary={summaries} description={metadata?.description ?? ""} open={openSummary} title={title} />
 
             }
-        < motion.div
-        initial={{opacity:0, y:-20}}
-        animate={{opacity:2, y:0}}
-        transition={{duration:0.35}}
-         className=" hover:shadow-xl relative hover:border-purple-400 transition-all duration-100  p-4 border 
-                    border-gray-200 bg-white  h-125 rounded-2xl min-h-fit md:min-h-48
-                     dark:bg-white/5 dark:border-white/10 dark:backdrop-blur-xl dark:shadow-[0_8px_32px_rgba(0,0,0,0.35)] dark:text-white">
-            <div className="flex justify-between">
-                <div className="flex items-center gap-2 text-xl font-medium text-[#0E1522] dark:text-white">
-                    <div>
-                        <DocumentIcon size="md"/>
-                    </div>
-                    {title ? title : metadata?.title}
-                </div>
-                <div>
-                    {
-                        isTrash ? <div className="flex items-center gap-2">
-                        <Tooltip text="Content recover">
-                    <div onClick={()=>{recovery(_id)}} className="cursor-pointer  hover:text-[#5046E4] hover:scale-105 transition ease-in-out duration-100">
-                        {
-                         recover ? (
-                                    <div className="h-4 w-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-                                ) : (
-                                    <RiLoopLeftFill size={24}/>
-                                )
-                            }
-                     </div>
-                     </Tooltip>
-                     
-                     <div onClick={()=>PermanentDelete(_id)} className="hover:text-red-600 hover:scale-105 transition-all duration-100">
-                        {
-                            loading ? <div className="h-4 w-4 border-2 border-red-600 border-t-transparent rounded-full animate-spin"></div> 
-                            : <Tooltip text="Parmanent delete">
-                                <DeleteIcon  size="md"/> 
-                            </Tooltip>  
-                        }
-                        
-                    </div>
-                    
-                    
-                </div>
+        <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
+            className="group relative flex h-[31rem] min-w-0 flex-col overflow-hidden rounded-[20px] border border-indigo-400/20 bg-gradient-to-br from-[#151832] via-[#10142b] to-[#0c1024] p-4 text-white shadow-[0_10px_28px_rgba(5,8,30,0.28)] transition duration-200 hover:-translate-y-1 hover:border-violet-400/45 hover:shadow-[0_16px_34px_rgba(78,58,180,0.2)] sm:h-[30rem] sm:p-5"
+        >
+            <header className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                <span className={`inline-flex min-h-8 max-w-[45%] min-w-0 items-center gap-1.5 truncate rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset xl:px-2 ${contentTypeDetails[type]?.badge ?? contentTypeDetails.link.badge}`}>
+                    <ContentTypeIcon type={type} />
+                    {contentTypeDetails[type]?.label ?? "Link"}
+                </span>
 
-
-                        : isShare ? <div className="flex gap-2">
-                            <Tooltip text="Ai summery">
-                        <AISummaryButton onClick={()=>setOpenSummary(true)}/>
-                            </Tooltip>
-                        </div>
-
-                        : <div className="flex gap-2">
-                            <div >
-                            <Tooltip text="Ai summery">
-                        <AISummaryButton onClick={()=>setOpenSummary(true)}/>
-                            </Tooltip>
-                            {/* <div className="absolute pointer-events-none transition-all duration-200 group-hover:scale-100 group-hover:opacity-100 group-hover:pointer-events-auto">
-                                HEllo
-                            </div> */}
-                    </div>
-                    <div onClick={()=>{setShareModel(true)}} className="cursor-pointer hover:text-[#5046E4] hover:scale-105 transition ease-in-out duration-100">
-                        <Tooltip text="Share content">
-                        <ShareIcon size="md"/>
-                        </Tooltip>
-                     </div>
-                     <div onClick={()=>DeleteItems(_id)} className="hover:text-red-600 hover:scale-105 transition-all duration-100">
-                        {
-                            loading ?
-
-                             <div className="h-4 w-4 border-2 border-red-600 border-t-transparent rounded-full animate-spin"></div> 
-                             :  <Tooltip text="Move to trash">
-                             <DeleteIcon  size="md"/> 
-                             </Tooltip>
-                        }
-                        
-                    </div>
-                    
-                    
+                <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2 xl:gap-1">
+                    {isTrash ? (
+                        <>
+                            <button type="button" aria-label="Recover content" onClick={() => recovery(_id)} disabled={recover} className={`${actionButtonClass} hover:text-violet-200`}>
+                                {recover ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-violet-300 border-t-transparent" /> : <RiLoopLeftFill size={18} />}
+                            </button>
+                            <button type="button" aria-label="Permanently delete content" onClick={() => PermanentDelete(_id)} disabled={loading} className={`${actionButtonClass} hover:text-red-300`}>
+                                {loading ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-300 border-t-transparent" /> : <DeleteIcon size="sm" />}
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <AISummaryButton onClick={() => setOpenSummary(true)} />
+                            {!isShare && (
+                                <>
+                                    <button type="button" aria-label="Share content" onClick={() => setShareModel(true)} className={actionButtonClass}>
+                                        <ShareIcon size="sm" />
+                                    </button>
+                                    <button type="button" aria-label="Move content to trash" onClick={() => DeleteItems(_id)} disabled={loading} className={`${actionButtonClass} hover:text-red-300`}>
+                                        {loading ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-300 border-t-transparent" /> : <DeleteIcon size="sm" />}
+                                    </button>
+                                </>
+                            )}
+                        </>
+                    )}
                 </div>
-                    }
-                </div>
+            </header>
+
+            <div className={`group/preview mt-4 w-full min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#080b1b] ${type === "tweet" ? "min-h-[20rem] flex-[3] scrollbar-none [&::-webkit-scrollbar]:hidden" : "aspect-video shrink-0"}`}>
+                {type === "video" ? (
+                    <Youtube link={link} />
+                ) : type === "tweet" ? (
+                    <div className="scrollbar-none [&::-webkit-scrollbar]:hidden h-full max-h-full overflow-x-hidden overflow-y-auto overscroll-contain [&_.twitter-tweet]:!m-0 [&_iframe]:!max-w-full">
+                        <Twitter link={link} />
+                    </div>
+                ) : metadata?.image ? (
+                    <a rel="noopener noreferrer" className="block h-full w-full" target="_blank" href={link}>
+                        <img loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover/preview:scale-[1.03]" src={metadata.image} alt={metadata.title || title} />
+                    </a>
+                ) : (
+                    <a rel="noopener noreferrer" href={link} target="_blank" className="flex h-full w-full flex-col items-center justify-center gap-2 text-slate-500 transition hover:text-violet-300">
+                        <ContentTypeIcon type={type} />
+                        <span className="text-xs">Preview unavailable</span>
+                    </a>
+                )}
             </div>
 
-
-            {/* content  */}
-            <div >
-            
-            <div className=" max-h-104 overflow-y-scroll [&::-webkit-scrollbar]:hidden rounded-2xl">
-                {
-                    type==="video" ?
-                         <Youtube link={link}/> :
-                    type === "tweet" ?   
-                        <Twitter link={link}/> :   (
-                            <div 
-                            className=" overflow-hidden mt-4 p-2">
-                                <a rel="noopener noreferrer" className=" max-w-full cursor-pointer " target="_blank" href={link}>
-                                    <img loading="lazy" className="max-w-full border border-gray-400 rounded-2xl hover:scale-105 transition-all duration-200 " src={metadata?.image} alt="" />
-                                </a>
-                            </div>
-
-                    )
-                    
-            }   
-            </div>
-            <div >
-                {
-                    !(type == "tweet") && (metadata && <div className="mt-2 max-h-24">
-                        
-                        <div className=" p-4 rounded-xl bg-slate-100 dark:bg-slate-800 max-h-fit md:overflow-y-scroll scrollbar-none [&::-webkit-scrollbar]:hidden ">
-                            <div className=" flex justify-between">
-                                <div className="font-semibold italic">
-                                    Description
-                                </div>
-                                    
-                            </div>
-
-                            
-
-                        <div className="italic">
-                            {
-                                `"${metadata.description || "no available"}  "`
-                            }
-                        </div>
-                            
-                        </div>
-                    </div>)
-                }
-            </div>
-            </div>
-            
-            <div className="absolute bottom-2 right-4 text-black">
-                {
-                    isTrash ?
-                    <p className=" text-sm text-[#4138B8] dark:text-white font-normal">
-                        {formatDistanceToNow(new Date(deletedAt ?? Date.now()), { addSuffix: true })}
+            <div className="mt-4 min-h-0 min-w-0 flex-1">
+                <h2 className="truncate text-base font-semibold leading-6 text-white sm:text-lg" title={title || metadata?.title}>
+                    {title || metadata?.title || "Untitled"}
+                </h2>
+                {type !== "tweet" && metadata?.description && (
+                    <p className="mt-1.5 bg-gray-500/10 p-2 min-h-28 rounded-2xl scrollbar-none [&::-webkit-scrollbar]:hidden overflow-y-scroll line-clamp-3  text-base  leading-5 text-slate-200 ">
+                        {metadata.description}
                     </p>
-                    
-                    : <p className=" text-sm text-[#4138B8] dark:text-white font-normal italic uppercase">
-                                        {new Date(createdAt).toLocaleString("en-IN", {
-                                            day: "2-digit",
-                                            month: "short",
-                                            year: "numeric",
-                                            hour: "2-digit",
-                                            minute: "2-digit",
-                                        })}
-                                    </p>
-                }
+                )}
+                {/* {summaries?.keywords?.length ? (
+                    <div className="mt-3 flex w-full min-w-0 flex-wrap gap-1.5">
+                        {summaries.keywords.slice(0, 3).map((keyword, index) => (
+                            <span key={`${keyword}-${index}`} className="inline-flex min-w-0 max-w-full truncate rounded-full border border-indigo-300/10 bg-indigo-400/10 px-2.5 py-1 text-[11px] font-medium text-indigo-200">
+                                {keyword}
+                            </span>
+                        ))}
+                    </div>
+                ) : null} */}
             </div>
-            
 
-            </motion.div>
-        
-        
+            <footer className="mt-3 flex min-w-0 items-center gap-3 border-t border-white/10 pt-3 text-xs text-slate-400">
+                <time className="min-w-0 truncate" dateTime={createdAt} title={isTrash ? `Deleted ${formatDistanceToNow(new Date(deletedAt ?? Date.now()), { addSuffix: true })}` : new Date(createdAt).toLocaleString("en-IN")}>
+                    {isTrash
+                        ? formatDistanceToNow(new Date(deletedAt ?? Date.now()), { addSuffix: true })
+                        : new Date(createdAt).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+                </time>
+                {metadata?.siteName && (
+                    <>
+                        <span aria-hidden="true" className="h-4 w-px shrink-0 bg-violet-300/25" />
+                        <span className="ml-auto min-w-0 truncate text-right font-medium text-violet-300">{metadata.siteName == "X (formerly Twitter)"? "X" : metadata.siteName }</span>
+                    </>
+                )}
+            </footer>
+        </motion.div>
         </div>
     )
 }

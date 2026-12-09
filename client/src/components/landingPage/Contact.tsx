@@ -6,8 +6,8 @@ import { BsBugFill } from "react-icons/bs";
 
 export function Contact(){
     return (
-        <section id="contact" className=" lg:flex items-center mx-auto md:mx-18 justify-between mt-20">
-                <div className="flex flex-col items-start gap-2 max-w-lg mx-auto md:mx-24">
+        <section id="contact" className="mx-auto mt-16 grid min-w-0 items-center gap-8 lg:mt-20 lg:grid-cols-2 lg:gap-12">
+                <div className="mx-auto flex w-full min-w-0 max-w-lg flex-col items-start gap-2">
                     <div className="text-xl font-bold bg-white/10 border border-white/30 text-[#614DEE] px-8 py-2 rounded-full">
                         💬 Let's Connect
                     </div>
@@ -63,22 +63,22 @@ export function Contact(){
                     <div className="text-xl font-semibold my-2">
                         Contact me
                     </div>
-                    <div className="flex gap-2 md:gap-6 w-full mx-auto">
+                    <div className="grid w-full grid-cols-3 gap-2 sm:gap-4 md:gap-6">
 
-                        <div className="px-4 md:px-12 rounded-2xl bg-slate-400/40 dark:bg-white/5 border border-white/15 py-2 text-center flex flex-col items-center hover:shadow-md shadow-[#401B93] transition-all">
-                        <SocalMediaIcon color="dark:text-white" Icon={<FaSquareXTwitter size={52}/>} url="https://x.com/PrithwiSingh_" />
+                        <div className="flex min-w-0 flex-col items-center rounded-2xl border border-white/15 bg-slate-400/40 px-2 py-3 text-center shadow-[#401B93] transition-all hover:shadow-md dark:bg-white/5 sm:px-4 md:px-8">
+                        <SocalMediaIcon color="dark:text-white" Icon={<FaSquareXTwitter size={40}/>} url="https://x.com/PrithwiSingh_" />
                         <div className="mt-2">
                             X(Twitter)
                         </div>
                         </div>
-                        <div className="px-4 md:px-12 rounded-2xl bg-slate-400/40 dark:bg-white/5 border border-white/15 py-2 text-center flex flex-col items-center hover:shadow-md shadow-[#401B93] transition-all">
-                        <SocalMediaIcon color="text-blue-600" Icon={<FaLinkedin size={52}/>} url="https://www.linkedin.com/in/prithwikumar/" />
+                        <div className="flex min-w-0 flex-col items-center rounded-2xl border border-white/15 bg-slate-400/40 px-2 py-3 text-center shadow-[#401B93] transition-all hover:shadow-md dark:bg-white/5 sm:px-4 md:px-8">
+                        <SocalMediaIcon color="text-blue-600" Icon={<FaLinkedin size={40}/>} url="https://www.linkedin.com/in/prithwikumar/" />
                         <div className="mt-2">
                             Linkedin
                         </div>
                         </div>
-                        <div className="px-6 md:px-12 rounded-2xl bg-slate-400/40 dark:bg-white/5 border border-white/15 py-2 text-center flex flex-col items-center hover:shadow-md shadow-[#401B93] transition-all">
-                        <SocalMediaIcon color="dark:text-white" Icon={<AiFillGithub size={52}/>} url="https://github.com/PrithwiKumarSingh" />
+                        <div className="flex min-w-0 flex-col items-center rounded-2xl border border-white/15 bg-slate-400/40 px-2 py-3 text-center shadow-[#401B93] transition-all hover:shadow-md dark:bg-white/5 sm:px-4 md:px-8">
+                        <SocalMediaIcon color="dark:text-white" Icon={<AiFillGithub size={40}/>} url="https://github.com/PrithwiKumarSingh" />
                         <div className="mt-2">
                             Github
                         </div>

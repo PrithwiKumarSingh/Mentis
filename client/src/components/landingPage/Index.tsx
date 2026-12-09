@@ -13,7 +13,7 @@ export function Index(){
 
 
     return (
-        <div className="px-4 sm:px-6 lg:px-24 min-w-full pb-12 h-full bg-white dark:text-white dark:bg-linear-to-bl from-slate-900 to-[#06071B]">
+        <div className="w-full min-w-0 overflow-x-clip px-4 pb-12 sm:px-6 lg:px-24 bg-white dark:text-white dark:bg-linear-to-bl from-slate-900 to-[#06071B]">
             <Navbar/>
             <Hero/>
             <Features/>

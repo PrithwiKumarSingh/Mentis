@@ -2,11 +2,11 @@
 
 export function CardShimmer(){
     return(
-        <div className="p-4 border border-gray-200 bg-white h-98 rounded-sm min-h-48 min-w-9 dark:bg-white/5 dark:border-white/10 dark:backdrop-blur-xl dark:shadow-[0_8px_32px_rgba(0,0,0,0.35)]">
+        <div className="h-full min-h-[24rem] min-w-0 rounded-2xl border border-gray-200 bg-white p-4 dark:bg-white/5 dark:border-white/10 dark:backdrop-blur-xl dark:shadow-[0_8px_32px_rgba(0,0,0,0.35)]">
                     <div className="flex justify-between">
                         <div className="flex items-center gap-2 text-xl font-medium text-[#0E1522]">
                             <div className="px-4 py-4 rounded-lg bg-gray-200 hover:shadow-black/50 transition-all duration-300 animate-pulse"> </div>
-                            <div className="px-24 py-4 bg-gray-200 rounded-lg hover:shadow-black/50 transition-all duration-300 animate-pulse"></div>
+                            <div className="w-full max-w-32 py-4 bg-gray-200 rounded-lg hover:shadow-black/50 transition-all duration-300 animate-pulse"></div>
                         </div>
                         <div className="flex items-center gap-2">
                              <div className="flex gap-2 duratio100">
