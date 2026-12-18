@@ -26,130 +26,31 @@ app.use(cors({ origin: FRONTEND_URL, credentials: true }));
 
 app.use("/api/auth", googleAuthRouter);
 
-app.post("/api/v1/signup", async (req, res) => {
-  const body = req.body && typeof req.body === "object" ? req.body : {};
-  const email =
-    typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  const password = typeof body.password === "string" ? body.password : "";
+app.post("/api/v1/signup", );
 
-  if (!email || !password) {
-    return res.status(400).json({ message: "Email and password are required" });
-  }
+// app.post("/api/v1/signup/request-otp", async (req, res) => {
+//   const email = req.body.email.trim().toLowerCase();
+//   const password = req.body.password;
 
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return res.status(400).json({ message: "Enter a valid email address" });
-  }
+//   if (!email || !password) {
+//     res.status(401).json({ message: "Email and Password are required" });
+//   }
 
-  if (Buffer.byteLength(password, "utf8") > 72) {
-    return res
-      .status(400)
-      .json({ message: "Password exceeds the supported length" });
-  }
+//   try {
+//     const existingUser = await User.findOne({ email });
 
-  try {
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res.status(409).json({ message: "Email already registered" });
-    }
+//     if (existingUser) {
+//       res.status(409).json({ message: "Email already Register." });
+//     }
 
-    const hashedPassword = await bcrypt.hash(password, 12);
-    const name = email.replace(/@.*$/, "").replace(/\d/g, "");
-    const user = await User.create({ name, email, password: hashedPassword });
+//     const hashedPassword = await bcrypt.hash(password, 12);
+//     const name = email.replace(/@.*$/, "").replace(/\d/g, "");
+//   } catch (error) {}
+// });
 
-    return res.status(201).json({
-      message: "user signup successfully",
-      email: user.email,
-    });
-  } catch (error: any) {
-    if (error?.code === 11000) {
-      return res.status(409).json({ message: "Email already registered" });
-    }
+app.post("/api/v1/signin", );
 
-    console.error("Signup Error:", error);
-    return res.status(500).json({ message: "Signup failed!" });
-  }
-});
-
-app.post("/api/v1/signup/request-otp", async (req, res) => {
-  const email = req.body.email.trim().toLowerCase();
-  const password = req.body.password;
-
-  if (!email || !password) {
-    res.status(401).json({ message: "Email and Password are required" });
-  }
-
-  try {
-    const existingUser = await User.findOne({ email });
-
-    if (existingUser) {
-      res.status(409).json({ message: "Email already Register." });
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 12);
-    const name = email.replace(/@.*$/, "").replace(/\d/g, "");
-  } catch (error) {}
-});
-
-app.post("/api/v1/signin", async (req, res) => {
-  const email = req.body.email;
-  const password = req.body.password;
-
-  try {
-    const user = await User.findOne({
-      email: email.toLowerCase().trim(),
-    }).select("+password");
-
-    if (!user || !user.password) {
-      return res.status(401).json({
-        message: "Invalid email or password",
-      });
-    }
-
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-
-    if (!isPasswordValid) {
-      return res.status(401).json({
-        message: "Invalid email or password",
-      });
-    }
-
-    const token = jwt.sign(
-      {
-        id: user._id,
-      },
-      JWT_PASSWORD,
-    );
-
-    res.cookie("token", token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none",
-    });
-
-    res.status(200).json({
-      email,
-      token,
-      message: "Signin Successfully",
-    });
-  } catch (e) {
-    res.status(500).json({
-      message: "Unknown error occurred",
-    });
-  }
-});
-
-app.post("/api/v1/logout", (req, res) => {
-  res.clearCookie("token", {
-    httpOnly: true,
-    secure: true,
-    sameSite: "none",
-    path: "/",
-  });
-
-  res.status(200).json({
-    message: "Logged out Successfully",
-  });
-});
+app.post("/api/v1/logout", );
 
 
 
@@ -246,33 +147,7 @@ app.get("/api/v1/brain/:shareLink", async (req, res) => {
 
 
 // trash -- DONE
-app.get("/api/v1/trash", userMiddleware, async (req, res) => {
-  try {
-    // @ts-ignore
-    const userId = req.userId;
-    const content = await trashModel
-      .find({ userId })
-      .populate("userId", "username");
-
-    if (content.length === 0) {
-      return res.status(200).json({
-        message: "No content found",
-        content: [],
-      });
-    }
-
-    res.status(200).json({
-      message: "trash fetched Successfully",
-      content: content,
-    });
-  } catch (err: any) {
-    console.log(err);
-    res.status(403).json({
-      message: "Error : ",
-      error: err.message,
-    });
-  }
-});
+app.get("/api/v1/trash", userMiddleware, );
 
 app.delete("/api/v1/trash", userMiddleware, async (req, res) => {
   try {
