@@ -26,41 +26,237 @@ app.use(cors({ origin: FRONTEND_URL, credentials: true }));
 
 app.use("/api/auth", googleAuthRouter);
 
-app.post("/api/v1/signup", );
+app.post("/api/v1/signup", async (req, res) => {
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const email =
+    typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const password = typeof body.password === "string" ? body.password : "";
 
-// app.post("/api/v1/signup/request-otp", async (req, res) => {
-//   const email = req.body.email.trim().toLowerCase();
-//   const password = req.body.password;
+  if (!email || !password) {
+    return res.status(400).json({ message: "Email and password are required" });
+  }
 
-//   if (!email || !password) {
-//     res.status(401).json({ message: "Email and Password are required" });
-//   }
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ message: "Enter a valid email address" });
+  }
 
-//   try {
-//     const existingUser = await User.findOne({ email });
+  if (Buffer.byteLength(password, "utf8") > 72) {
+    return res
+      .status(400)
+      .json({ message: "Password exceeds the supported length" });
+  }
 
-//     if (existingUser) {
-//       res.status(409).json({ message: "Email already Register." });
-//     }
+  try {
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(409).json({ message: "Email already registered" });
+    }
 
-//     const hashedPassword = await bcrypt.hash(password, 12);
-//     const name = email.replace(/@.*$/, "").replace(/\d/g, "");
-//   } catch (error) {}
-// });
+    const hashedPassword = await bcrypt.hash(password, 12);
+    const name = email.replace(/@.*$/, "").replace(/\d/g, "");
+    const user = await User.create({ name, email, password: hashedPassword });
 
-app.post("/api/v1/signin", );
+    return res.status(201).json({
+      message: "user signup successfully",
+      email: user.email,
+    });
+  } catch (error: any) {
+    if (error?.code === 11000) {
+      return res.status(409).json({ message: "Email already registered" });
+    }
 
-app.post("/api/v1/logout", );
+    console.error("Signup Error:", error);
+    return res.status(500).json({ message: "Signup failed!" });
+  }
+});
 
+app.post("/api/v1/signup/request-otp", async (req, res) => {
+  const email = req.body.email.trim().toLowerCase();
+  const password = req.body.password;
 
+  if (!email || !password) {
+    res.status(401).json({ message: "Email and Password are required" });
+  }
 
+  try {
+    const existingUser = await User.findOne({ email });
 
-// content router -- DONE
-app.post("/api/v1/content", userMiddleware, );
-app.get("/api/v1/content", userMiddleware, );
-app.delete("/api/v1/content", userMiddleware, );
+    if (existingUser) {
+      res.status(409).json({ message: "Email already Register." });
+    }
 
-// share link brain 
+    const hashedPassword = await bcrypt.hash(password, 12);
+    const name = email.replace(/@.*$/, "").replace(/\d/g, "");
+  } catch (error) {}
+});
+
+app.post("/api/v1/signin", async (req, res) => {
+  const email = req.body.email;
+  const password = req.body.password;
+
+  try {
+    const user = await User.findOne({
+      email: email.toLowerCase().trim(),
+    }).select("+password");
+
+    if (!user || !user.password) {
+      return res.status(401).json({
+        message: "Invalid email or password",
+      });
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+
+    if (!isPasswordValid) {
+      return res.status(401).json({
+        message: "Invalid email or password",
+      });
+    }
+
+    const token = jwt.sign(
+      {
+        id: user._id,
+      },
+      JWT_PASSWORD,
+    );
+
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "none",
+    });
+
+    res.status(200).json({
+      email,
+      token,
+      message: "Signin Successfully",
+    });
+  } catch (e) {
+    res.status(500).json({
+      message: "Unknown error occurred",
+    });
+  }
+});
+
+app.post("/api/v1/logout", (req, res) => {
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+    path: "/",
+  });
+
+  res.status(200).json({
+    message: "Logged out Successfully",
+  });
+});
+
+app.get("/api/v1/me", userMiddleware, async (req, res) => {
+  const user = await User.findById(req.userId).select("name email avatar");
+  res.status(200).json({
+    user,
+  });
+});
+app.post("/api/v1/content", userMiddleware, async (req, res) => {
+  try {
+    const type = req.body.type;
+    const title = req.body.title;
+    const link = req.body.link;
+    const { result } = await ogs({
+      url: link,
+    });
+    const data = await contentModel.create({
+      type,
+      title,
+      link,
+      metadata: {
+        title: result.ogTitle || "",
+        description: result.ogDescription || "",
+        image: result.ogImage?.[0]?.url || "",
+        siteName: result.ogSiteName || "",
+        favicon: result.favicon || "",
+        publishedAt: result.ogDate || "",
+      },
+      // @ts-ignore
+      userId: req.userId,
+      tags: [],
+    });
+    processExtraction(data._id.toString()).catch((err) =>
+      console.error("Extraction Error:", err),
+    );
+
+    res.status(201).json({
+      success: true,
+      message: "Content Added Successfully",
+      contentId: data._id,
+    });
+  } catch (e: any) {
+    console.error(e);
+    return res.status(403).json({
+      message: e.message || "Invalid Content",
+    });
+  }
+});
+app.get("/api/v1/content", userMiddleware, async (req, res) => {
+  try {
+    // @ts-ignore
+    const userId = req.userId;
+    const content = await contentModel
+      .find({ userId })
+      .populate("userId", "name")
+      .sort({ createdAt: -1 });
+    if (content.length === 0) {
+      return res.status(200).json({
+        message: "No content found",
+        content: [],
+      });
+    }
+
+    res.status(200).json({
+      message: "Content fetched Successfully",
+      content: content,
+    });
+  } catch (err: any) {
+    console.log(err);
+    res.status(403).json({
+      message: "Error : ",
+      error: err.message,
+    });
+  }
+});
+app.delete("/api/v1/content", userMiddleware, async (req, res) => {
+  try {
+    const { contentId } = req.body;
+
+    const data = await contentModel.findOne({
+      _id: contentId,
+      userId: req.userId,
+    });
+
+    if (!data) {
+      return res.status(404).json({
+        message: "content not found",
+      });
+    }
+    await trashModel.create({
+      ...data.toObject(),
+      deletedAt: new Date(),
+    });
+
+    await contentModel.deleteOne({
+      _id: contentId,
+      userId: req.userId,
+    });
+
+    res.status(200).json({
+      message: "Deleted Successfully",
+    });
+  } catch (e) {
+    res.status(403).json({
+      message: e,
+    });
+  }
+});
 
 app.post("/api/v1/brain/share", userMiddleware, async (req, res) => {
   const share = req.body.share;
@@ -81,7 +277,6 @@ app.post("/api/v1/brain/share", userMiddleware, async (req, res) => {
       userId: req.userId,
       hash: hash,
     });
-
     res.json({
       hash: hash,
     });
@@ -90,7 +285,7 @@ app.post("/api/v1/brain/share", userMiddleware, async (req, res) => {
       userId: req.userId,
     });
     res.json({
-      message: "Removed Link",
+      message: " Removed Link",
     });
   }
 });
@@ -143,11 +338,33 @@ app.get("/api/v1/brain/:shareLink", async (req, res) => {
   });
 });
 
+app.get("/api/v1/trash", userMiddleware, async (req, res) => {
+  try {
+    // @ts-ignore
+    const userId = req.userId;
+    const content = await trashModel
+      .find({ userId })
+      .populate("userId", "username");
 
+    if (content.length === 0) {
+      return res.status(200).json({
+        message: "No content found",
+        content: [],
+      });
+    }
 
-
-// trash -- DONE
-app.get("/api/v1/trash", userMiddleware, );
+    res.status(200).json({
+      message: "trash fetched Successfully",
+      content: content,
+    });
+  } catch (err: any) {
+    console.log(err);
+    res.status(403).json({
+      message: "Error : ",
+      error: err.message,
+    });
+  }
+});
 
 app.delete("/api/v1/trash", userMiddleware, async (req, res) => {
   try {
@@ -168,8 +385,8 @@ app.delete("/api/v1/trash", userMiddleware, async (req, res) => {
   }
 });
 
-// user accounts
-app.delete("/api/v1/me", userMiddleware, async (req, res) => {
+// delete user accounts
+app.delete("/delete-account", userMiddleware, async (req, res) => {
   try {
     await deleteUser(req.userId);
 
@@ -192,12 +409,6 @@ app.delete("/api/v1/me", userMiddleware, async (req, res) => {
       message: "Account deletion failed",
     });
   }
-});
-app.get("/api/v1/me", userMiddleware, async (req, res) => {
-  const user = await User.findById(req.userId).select("name email avatar");
-  res.status(200).json({
-    user,
-  });
 });
 
 // app.get("/api/v1/brain/:shareContent", (req,res)=>{

@@ -18,6 +18,8 @@ import { processExtraction } from "./services/processing";
 import { AccountNotFoundError, deleteUser } from "./services/user.service";
 import bcrypt from "bcrypt";
 
+import authRouter from "./routes/auth.routes"
+
 const app = express();
 app.use(express.json());
 app.use(passport.initialize());
@@ -25,6 +27,15 @@ app.use(cookieParser());
 app.use(cors({ origin: FRONTEND_URL, credentials: true }));
 
 app.use("/api/auth", googleAuthRouter);
+
+app.get("/health", (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Server is healthy",
+  });
+});
+
+app.use("/api/v1/auth", authRouter)
 
 app.post("/api/v1/signup", async (req, res) => {
   const body = req.body && typeof req.body === "object" ? req.body : {};
@@ -68,26 +79,6 @@ app.post("/api/v1/signup", async (req, res) => {
     console.error("Signup Error:", error);
     return res.status(500).json({ message: "Signup failed!" });
   }
-});
-
-app.post("/api/v1/signup/request-otp", async (req, res) => {
-  const email = req.body.email.trim().toLowerCase();
-  const password = req.body.password;
-
-  if (!email || !password) {
-    res.status(401).json({ message: "Email and Password are required" });
-  }
-
-  try {
-    const existingUser = await User.findOne({ email });
-
-    if (existingUser) {
-      res.status(409).json({ message: "Email already Register." });
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 12);
-    const name = email.replace(/@.*$/, "").replace(/\d/g, "");
-  } catch (error) {}
 });
 
 app.post("/api/v1/signin", async (req, res) => {
@@ -385,37 +376,27 @@ app.delete("/api/v1/trash", userMiddleware, async (req, res) => {
   }
 });
 
-// delete user accounts
-app.delete("/delete-account", userMiddleware, async (req, res) => {
-  try {
-    await deleteUser(req.userId);
 
-    return res.status(200).json({
-      success: true,
-      message: "Account deleted successfully",
-    });
-  } catch (error) {
-    if (error instanceof AccountNotFoundError) {
-      return res.status(404).json({
-        success: false,
-        message: "Account not found",
-      });
+
+app.post("/api/v1/signup/request-otp", async (req, res) => {
+  const email = req.body.email.trim().toLowerCase();
+  const password = req.body.password;
+
+  if (!email || !password) {
+    res.status(401).json({ message: "Email and Password are required" });
+  }
+
+  try {
+    const existingUser = await User.findOne({ email });
+
+    if (existingUser) {
+      res.status(409).json({ message: "Email already Register." });
     }
 
-    console.error("Account deletion error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Account deletion failed",
-    });
-  }
+    const hashedPassword = await bcrypt.hash(password, 12);
+    const name = email.replace(/@.*$/, "").replace(/\d/g, "");
+  } catch (error) {}
 });
-
-// app.get("/api/v1/brain/:shareContent", (req,res)=>{
-//     const hash = req.params.shareContent;
-
-//     const link = await
-// })
 
 main()
   .then(() => {

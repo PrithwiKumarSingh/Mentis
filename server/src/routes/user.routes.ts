@@ -1,5 +1,6 @@
 import express from "express"
 import { userMiddleware } from "../middleware/middleware";
+import { userController } from "../controllers/user.controller";
 
 const router = express.Router();
 
