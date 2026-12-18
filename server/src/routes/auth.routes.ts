@@ -10,3 +10,4 @@ router.post("/signin", authController.signin)
 
 router.post("/signup", authController.signup)
 
+export default router

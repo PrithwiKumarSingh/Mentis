@@ -10,6 +10,6 @@ router.get("/share", userMiddleware, brainController.getShareLink)
 
 router.delete("/share", userMiddleware, brainController.disableSharing)
 
-router.get("/:shareLink" ,userMiddleware,brainController.getSharedBrain)
+router.get("/:shareLink" ,brainController.getSharedBrain)
 
 export default router;
