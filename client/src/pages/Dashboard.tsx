@@ -103,7 +103,7 @@ if(authenticated == false){
   async function shareBrain(){
       try{
 
-        const response = await axios.put(`${BACKEND_URL}/api/v1/brain/share`, {withCredentials : true})
+        const response = await axios.put(`${BACKEND_URL}/api/v1/brain/share`,{}, {withCredentials : true})
         setHash(response.data.hash)
         setShareModel(true);
         toast("Link create successfully", {
@@ -114,7 +114,7 @@ if(authenticated == false){
                 autoClose : 3000
             })
       }catch(err){
-        toast("Internal Server Error", {
+        toast("Internal Serverssss Error", {
                 position : "bottom-right",
                 theme : "colored",
                 type : "error", 
