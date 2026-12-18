@@ -1,9 +1,9 @@
 import mongoose from "mongoose";
 
-import { User } from "../Schema/user";
-import { contentModel } from "../Schema/content";
-import { LinkModel } from "../Schema/link";
-import { trashModel } from "../Schema/trash";
+import { User } from "../models/user";
+import { contentModel } from "../models/content";
+import { LinkModel } from "../models/link";
+import { trashModel } from "../models/trash";
 
 export class AccountNotFoundError extends Error {
   constructor() {
