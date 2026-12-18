@@ -5,3 +5,9 @@ import { userMiddleware } from "../middleware/middleware"
 const router = express.Router()
 
 router.post("/", userMiddleware, contentController.create);
+
+router.get("/", userMiddleware, contentController.getAll);
+
+router.delete("/", userMiddleware, contentController.moveToTrash)
+
+export default router;
