@@ -20,7 +20,7 @@ export default function Auth() {
 
   async function verifyUser() {
     try {
-      await axios.get(`${BACKEND_URL}/api/v1/me`, { withCredentials: true });
+      await axios.get(`${BACKEND_URL}/api/v1/users/me`, { withCredentials: true });
       setAuthenticated(true);
     } catch {
       localStorage.removeItem("token");
@@ -40,7 +40,7 @@ export default function Auth() {
       const email = emailRef.current?.value.trim();
       const password = passwordRef.current?.value.trim();
       const response = await axios.post(
-        `${BACKEND_URL}/api/v1/signin`,
+        `${BACKEND_URL}/api/v1/auth/signin`,
         { email, password },
         { withCredentials: true },
       );
@@ -74,7 +74,7 @@ export default function Auth() {
       setLoading(true);
       const email = emailRef.current?.value.trim();
       const password = passwordRef.current?.value.trim();
-      await axios.post(`${BACKEND_URL}/api/v1/signup`, { email, password });
+      await axios.post(`${BACKEND_URL}/api/v1/auth/signup`, { email, password });
 
       navigate("/signin");
       toast("Sign up Successfully", {

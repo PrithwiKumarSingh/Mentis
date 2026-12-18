@@ -42,9 +42,8 @@ export default function ProfileDropDown({ user, onStopSharing, onClose }: Props)
 
   async function stopSharingBrain() {
     try {
-      const res = await axios.post(
+      const res = await axios.delete(
         `${BACKEND_URL}/api/v1/brain/share`,
-        { share: false },
         { withCredentials: true },
       );
       setHash(res.data.hash);
@@ -73,7 +72,7 @@ export default function ProfileDropDown({ user, onStopSharing, onClose }: Props)
   async function logout() {
     try {
       setLoggingOut(true);
-      await axios.post(`${BACKEND_URL}/api/v1/logout`, {}, { withCredentials: true });
+      await axios.post(`${BACKEND_URL}/api/v1/auth/logout`, {}, { withCredentials: true });
       localStorage.removeItem("token");
       localStorage.removeItem("username");
       onClose();
@@ -95,11 +94,11 @@ export default function ProfileDropDown({ user, onStopSharing, onClose }: Props)
     if (confirmation !== "DELETE") return;
     try {
       setDeleting(true);
-      await axios.delete(`${BACKEND_URL}/delete-account`, { withCredentials: true });
+      await axios.delete(`${BACKEND_URL}/api/v1/users/me`, { withCredentials: true });
       localStorage.removeItem("token");
       localStorage.removeItem("username");
       try {
-        await axios.post(`${BACKEND_URL}/api/v1/logout`, {}, { withCredentials: true });
+        await axios.post(`${BACKEND_URL}/api/v1/auth/logout`, {}, { withCredentials: true });
       } catch {
         // Account deletion succeeded; continue to sign-in even if cookie cleanup fails.
       }

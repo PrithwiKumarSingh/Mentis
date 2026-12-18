@@ -22,7 +22,7 @@ export default function Signup(){
         const username = usernameRef.current?.value.trim();
         const password = passwordRef.current?.value.trim();
         
-        await axios.post(BACKEND_URL + "/api/v1/signup", {username, password})
+        await axios.post(BACKEND_URL + "/api/v1/auth/signup", {username, password})
 
         navigate('/signin');
         toast("Sign up Successfully", {

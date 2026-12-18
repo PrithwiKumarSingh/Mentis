@@ -42,9 +42,9 @@ export const Dashboard = () => {
 async function verifyUser() {
   try {
 
-    const res = await axios.get(`${BACKEND_URL}/api/v1/me`, {withCredentials:true});
+    const res = await axios.get(`${BACKEND_URL}/api/v1/users/me`, {withCredentials:true});
 
-    const response = await axios.get(`${BACKEND_URL}/api/v1/brain/link`, {withCredentials:true});
+    const response = await axios.get(`${BACKEND_URL}/api/v1/brain/share`, {withCredentials:true});
 
     setHash(response.data.hash);
     setUser(res.data.user);
@@ -103,7 +103,7 @@ if(authenticated == false){
   async function shareBrain(){
       try{
 
-        const response = await axios.post(`${BACKEND_URL}/api/v1/brain/share`, {"share" : true}, {withCredentials : true})
+        const response = await axios.put(`${BACKEND_URL}/api/v1/brain/share`, {withCredentials : true})
         setHash(response.data.hash)
         setShareModel(true);
         toast("Link create successfully", {
