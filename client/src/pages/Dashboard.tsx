@@ -203,6 +203,7 @@ if(authenticated == false){
           avatar: avtar,
           hash,
         }}
+        onProfileUpdate={({ name, avatar }) => setUser((current) => current ? { ...current, name, avatar } : current)}
         onStopSharing={() => setHash(null)}
         onClose={() => setOpenProfile(false)}
       />

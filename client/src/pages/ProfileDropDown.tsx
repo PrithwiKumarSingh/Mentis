@@ -1,7 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import {
-  ExternalLink,
-  KeyRound,
+  ImagePlus,
   LogOut,
   Moon,
   Settings,
@@ -11,7 +10,7 @@ import {
 import { TbWorldShare } from "react-icons/tb";
 import { useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import axios from "axios";
 import { Slide, toast } from "react-toastify";
 import { useTheme } from "../components/Embed/ThemeContext";
@@ -24,11 +23,12 @@ type Props = {
     avatar: string;
     hash: string | null;
   };
+  onProfileUpdate?: (profile: { name: string; avatar: string }) => void;
   onStopSharing?: () => void;
   onClose: () => void;
 };
 
-export default function ProfileDropDown({ user, onStopSharing, onClose }: Props) {
+export default function ProfileDropDown({ user, onProfileUpdate, onStopSharing, onClose }: Props) {
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [hash, setHash] = useState<string | null>(user.hash ?? null);
@@ -37,6 +37,9 @@ export default function ProfileDropDown({ user, onStopSharing, onClose }: Props)
   const [confirmation, setConfirmation] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [profileName, setProfileName] = useState(user.name ?? "");
+  const [profileAvatar, setProfileAvatar] = useState(user.avatar);
 
   useEffect(() => setHash(user.hash ?? null), [user.hash]);
 
@@ -125,6 +128,50 @@ export default function ProfileDropDown({ user, onStopSharing, onClose }: Props)
   }
 
   const isSharing = Boolean(hash);
+
+  function openProfileEditor() {
+    setProfileName(user.name ?? "");
+    setProfileAvatar(user.avatar);
+    setEditingProfile(true);
+  }
+
+  function selectProfilePicture(file?: File) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast("Choose an image file for your profile picture.", {
+        position: "bottom-right",
+        theme: "colored",
+        type: "error",
+        transition: Slide,
+        autoClose: 3000,
+      });
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") setProfileAvatar(reader.result);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function saveProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const name = profileName.trim();
+    if (!name) return;
+
+    // Backend connection: call the profile update endpoint here with { name, avatar: profileAvatar },
+    // then pass the saved response to onProfileUpdate. Keep the image upload format aligned with that API.
+    onProfileUpdate?.({ name, avatar: profileAvatar });
+    setEditingProfile(false);
+    toast("Profile updated for this session.", {
+      position: "bottom-right",
+      theme: "colored",
+      type: "success",
+      transition: Slide,
+      autoClose: 3000,
+    });
+  }
 
   return (
     <>
@@ -255,25 +302,40 @@ export default function ProfileDropDown({ user, onStopSharing, onClose }: Props)
                 </button>
               </header>
 
-              <div className="mt-5 rounded-xl border border-slate-200 p-4 dark:border-white/10">
+              <form onSubmit={saveProfile} className="mt-5 rounded-xl border border-slate-200 p-4 dark:border-white/10">
                 <div className="flex items-start gap-3">
-                  <KeyRound size={20} className="mt-0.5 shrink-0 text-[#5046E4]" />
+                  <ImagePlus size={20} className="mt-0.5 shrink-0 text-[#5046E4]" />
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-medium">Change password</h3>
+                    <h3 className="font-medium">Edit profile</h3>
                     <p className="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-400">
-                      Mentis uses Google sign-in. Change your password in your Google Account.
+                      Update the name and picture shown on your account.
                     </p>
-                    <a
-                      href="https://myaccount.google.com/security"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/10"
-                    >
-                      Open Google security <ExternalLink size={15} />
-                    </a>
+                    {editingProfile ? (
+                      <div className="mt-4 space-y-4">
+                        <div className="flex items-center gap-4">
+                          <img src={profileAvatar} alt="Profile preview" className="h-16 w-16 shrink-0 rounded-full object-cover" />
+                          <label className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-slate-300 px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/10">
+                            Choose picture
+                            <input type="file" accept="image/*" onChange={(event) => selectProfilePicture(event.target.files?.[0])} className="sr-only" />
+                          </label>
+                        </div>
+                        <label htmlFor="profile-name" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+                          Name
+                          <input id="profile-name" required maxLength={80} value={profileName} onChange={(event) => setProfileName(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-900 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15 dark:border-white/15 dark:bg-white/5 dark:text-white" />
+                        </label>
+                        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                          <button type="button" onClick={() => setEditingProfile(false)} className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm font-medium dark:border-white/15">Cancel</button>
+                          <button type="submit" className="min-h-11 rounded-lg bg-[#5046E4] px-3 text-sm font-semibold text-white transition hover:bg-[#4338ca]">Save profile</button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button type="button" onClick={openProfileEditor} className="mt-3 min-h-11 rounded-lg border border-slate-300 px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/10">
+                        Edit profile
+                      </button>
+                    )}
                   </div>
                 </div>
-              </div>
+              </form>
 
               <div className="mt-4 rounded-xl border border-red-200 p-4 dark:border-red-400/20">
                 <div className="flex items-start gap-3">
