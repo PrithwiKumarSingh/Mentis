@@ -54,3 +54,13 @@ if(!process.env.NODE_ENV){
   throw new Error("NODE_ENV missing");
 }
 export const NODE_ENV = process.env.NODE_ENV
+
+if(!process.env.RESEND_API_KEY){
+  throw new Error("RESEND_API_KEY missing");
+}
+export const RESEND_API_KEY = process.env.RESEND_API_KEY
+
+if(!process.env.EMAIL_FROM){
+  throw new Error("EMAIL_FROM missing");
+}
+export const EMAIL_FROM = process.env.EMAIL_FROM
