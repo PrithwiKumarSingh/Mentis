@@ -22,9 +22,6 @@ const allowedOrigins = [
 app.use(
   cors({
     origin: (origin, callback) => {
-      console.log("Request origin:", origin);
-
-      // Allows Postman/server-to-server requests
       if (!origin) {
         return callback(null, true);
       }
@@ -33,7 +30,6 @@ app.use(
         return callback(null, true);
       }
 
-      console.log("Blocked origin:", origin);
       return callback(null, false);
     },
     credentials: true,
