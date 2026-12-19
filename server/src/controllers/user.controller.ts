@@ -28,5 +28,30 @@ export const userController = {
             success: true,
             message: "Account deleted successfully",
         });
-    })
+    }),
+    updateProfile: asyncHandler(
+  async (req: Request, res: Response) => {
+    const updateData: {
+      name?: string;
+      avatarFile?: Express.Multer.File;
+    } = {
+      name: req.body.name,
+    };
+
+    if (req.file) {
+      updateData.avatarFile = req.file;
+    }
+
+    const user = await userService.updateProfile(
+      req.userId!,
+      updateData
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      user,
+    });
+  }
+),
 }

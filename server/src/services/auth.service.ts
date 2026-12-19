@@ -179,7 +179,7 @@ export async function requestSignupOtp(emailInput: unknown,passwordInput: unknow
     },
     {
       upsert: true,
-      new: true,
+      returnDocument: "after",
     }
   );
 
@@ -258,7 +258,7 @@ export async function verifySignupOtp(emailInput: unknown,otpInput: unknown ) {
                   }
                 },
                 {
-                  new: true
+                  returnDocument: "after"
                 }
             )
         : await User.create({

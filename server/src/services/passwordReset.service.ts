@@ -66,7 +66,7 @@ export async function requestPasswordResetOtp(
     },
     {
       upsert: true,
-      new: true,
+      returnDocument: "after",
     }
   );
 
@@ -171,7 +171,7 @@ export async function resetPassword(
       },
     },
     {
-      new: true,
+      returnDocument: "after",
     }
   );
 

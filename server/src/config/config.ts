@@ -34,3 +34,18 @@ if(!process.env.GOOGLE_CLIENT_SECRET){
   throw new Error("Client_Secret missing");
 }
 export const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET
+
+if(!process.env.CLOUDINARY_CLOUD_NAME){
+  throw new Error("CLOUDINARY_CLOUD_NAME missing");
+}
+export const CLOUDINARY_CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME
+
+if(!process.env.CLOUDINARY_API_KEY){
+  throw new Error("CLOUDINARY_API_KEY missing");
+}
+export const CLOUDINARY_API_KEY = process.env.CLOUDINARY_API_KEY
+
+if(!process.env.CLOUDINARY_API_SECRET){
+  throw new Error("CLOUDINARY_API_SECRET missing");
+}
+export const CLOUDINARY_API_SECRET = process.env.CLOUDINARY_API_SECRET
