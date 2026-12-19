@@ -36,18 +36,37 @@
 
 
 
+
 import { Resend } from "resend";
 import { otpTemplate } from "../utils/otpTemplate";
 import { RESEND_API_KEY, EMAIL_FROM } from "../config/config";
 
-const resend = new Resend(RESEND_API_KEY);
 
-export async function sendSignupOtp(email: string, otp: string) {
+
+const resendApiKey = RESEND_API_KEY;
+const emailFrom = EMAIL_FROM;
+
+if (!resendApiKey) {
+  throw new Error("RESEND_API_KEY is missing");
+}
+
+if (!emailFrom) {
+  throw new Error("EMAIL_FROM is missing");
+}
+
+const resend = new Resend(resendApiKey);
+
+async function sendOtpEmail(
+  email: string,
+  otp: string,
+  subject: string,
+  type: "signup" | "password-reset"
+) {
   const { data, error } = await resend.emails.send({
-    from: EMAIL_FROM!,
+    from: emailFrom,
     to: [email],
-    subject: "Your Mentis verification code",
-    html: otpTemplate(otp),
+    subject,
+    html: otpTemplate(otp, type),
   });
 
   if (error) {
@@ -56,4 +75,22 @@ export async function sendSignupOtp(email: string, otp: string) {
   }
 
   return data;
+}
+
+export function sendSignupOtp(email: string, otp: string) {
+  return sendOtpEmail(
+    email,
+    otp,
+    "Verify your Mentis account",
+    "signup"
+  );
+}
+
+export function sendPasswordResetOtp(email: string, otp: string) {
+  return sendOtpEmail(
+    email,
+    otp,
+    "Reset your Mentis password",
+    "password-reset"
+  );
 }
