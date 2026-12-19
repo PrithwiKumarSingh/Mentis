@@ -124,7 +124,20 @@ if(authenticated == false){
       }
     }
 
-    
+    function handleProfileUpdate(updatedProfile: {
+      name: string;
+      avatar: string;
+    }) {
+      setUser((currentUser) => {
+        if (!currentUser) return currentUser;
+
+        return {
+          ...currentUser,
+          name: updatedProfile.name,
+          avatar: updatedProfile.avatar,
+        };
+      });
+}
 
 
   return (
@@ -197,16 +210,16 @@ if(authenticated == false){
   {openProfile && (
     <div className="absolute right-0 top-full z-50 mt-2">
       <ProfileDropdown
-        user={{
-          name: user?.name,
-          email: user?.email,
-          avatar: avtar,
-          hash,
-        }}
-        onProfileUpdate={({ name, avatar }) => setUser((current) => current ? { ...current, name, avatar } : current)}
-        onStopSharing={() => setHash(null)}
-        onClose={() => setOpenProfile(false)}
-      />
+          user={{
+            name: user?.name,
+            email: user?.email,
+            avatar: avtar,
+            hash,
+          }}
+          onProfileUpdate={handleProfileUpdate}
+          onStopSharing={() => setHash(null)}
+          onClose={() => setOpenProfile(false)}
+        />
     </div>
   )}
 </div>
@@ -278,15 +291,16 @@ if(authenticated == false){
   {openProfile && (
     <div className="absolute right-0 top-full z-50 mt-2">
       <ProfileDropdown
-        user={{
-          name: user?.name,
-          email: user?.email,
-          avatar: avtar,
-          hash,
-        }}
-        onStopSharing={() => setHash(null)}
-        onClose={() => setOpenProfile(false)}
-      />
+          user={{
+            name: user?.name,
+            email: user?.email,
+            avatar: avtar,
+            hash,
+          }}
+          onProfileUpdate={handleProfileUpdate}
+          onStopSharing={() => setHash(null)}
+          onClose={() => setOpenProfile(false)}
+        />
     </div>
   )}
 </div>

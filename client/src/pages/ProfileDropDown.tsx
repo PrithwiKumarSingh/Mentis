@@ -3,6 +3,7 @@ import {
   ImagePlus,
   LogOut,
   Moon,
+  Pencil,
   Settings,
   Sun,
   Trash2,
@@ -39,7 +40,10 @@ export default function ProfileDropDown({ user, onProfileUpdate, onStopSharing, 
   const [loggingOut, setLoggingOut] = useState(false);
   const [editingProfile, setEditingProfile] = useState(false);
   const [profileName, setProfileName] = useState(user.name ?? "");
-  const [profileAvatar, setProfileAvatar] = useState(user.avatar);
+  const [profileAvatarFile, setProfileAvatarFile] =useState<File | null>(null);
+
+const [profileAvatar, setProfileAvatar] =
+  useState("");
 
   useEffect(() => setHash(user.hash ?? null), [user.hash]);
 
@@ -129,50 +133,110 @@ export default function ProfileDropDown({ user, onProfileUpdate, onStopSharing, 
 
   const isSharing = Boolean(hash);
 
-  function openProfileEditor() {
-    setProfileName(user.name ?? "");
-    setProfileAvatar(user.avatar);
-    setEditingProfile(true);
-  }
+function openProfileEditor() {
+  setProfileName(user.name ?? "");
+  setProfileAvatar(user.avatar ?? "");
+  setProfileAvatarFile(null);
+  setEditingProfile(true);
+}
 
   function selectProfilePicture(file?: File) {
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      toast("Choose an image file for your profile picture.", {
-        position: "bottom-right",
-        theme: "colored",
-        type: "error",
-        transition: Slide,
-        autoClose: 3000,
-      });
-      return;
-    }
+  if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") setProfileAvatar(reader.result);
-    };
-    reader.readAsDataURL(file);
+  if (!file.type.startsWith("image/")) {
+    toast("Choose an image file for your profile picture.", {
+      position: "bottom-right",
+      theme: "colored",
+      type: "error",
+      transition: Slide,
+      autoClose: 3000,
+    });
+
+    return;
   }
 
-  function saveProfile(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const name = profileName.trim();
-    if (!name) return;
+  if (file.size > 2 * 1024 * 1024) {
+    toast("Image size must be less than 2 MB.", {
+      position: "bottom-right",
+      theme: "colored",
+      type: "error",
+      transition: Slide,
+      autoClose: 3000,
+    });
 
-    // Backend connection: call the profile update endpoint here with { name, avatar: profileAvatar },
-    // then pass the saved response to onProfileUpdate. Keep the image upload format aligned with that API.
-    onProfileUpdate?.({ name, avatar: profileAvatar });
+    return;
+  }
+
+  // Store the actual file
+  setProfileAvatarFile(file);
+
+  // Create only a temporary browser preview
+  const previewUrl = URL.createObjectURL(file);
+  setProfileAvatar(previewUrl);
+}
+
+async function saveProfile(
+  event: FormEvent<HTMLFormElement>
+) {
+  event.preventDefault();
+
+  const name = profileName.trim();
+
+  if (!name && !profileAvatarFile) {
+    return;
+  }
+
+  const formData = new FormData();
+
+  if (name) {
+    formData.append("name", name);
+  }
+
+  if (profileAvatarFile) {
+    formData.append(
+      "avatar",
+      profileAvatarFile
+    );
+  }
+
+  try {
+    const response = await axios.patch(
+      `${BACKEND_URL}/api/v1/users/me/profile`,
+      formData,
+      {
+        withCredentials: true,
+      }
+    );
+
+    const updatedUser = response.data.user;
+
+    setProfileName(updatedUser.name);
+    setProfileAvatar(updatedUser.avatar);
+
+    onProfileUpdate?.(updatedUser);
     setEditingProfile(false);
-    toast("Profile updated for this session.", {
+
+    toast("Profile updated successfully.", {
       position: "bottom-right",
       theme: "colored",
       type: "success",
       transition: Slide,
       autoClose: 3000,
     });
-  }
+  } catch (error: any) {
+    const message =
+      error.response?.data?.message ||
+      "Unable to update profile.";
 
+    toast(message, {
+      position: "bottom-right",
+      theme: "colored",
+      type: "error",
+      transition: Slide,
+      autoClose: 3000,
+    });
+  }
+}
   return (
     <>
       <motion.div
@@ -184,10 +248,18 @@ export default function ProfileDropDown({ user, onProfileUpdate, onStopSharing, 
       >
         <div className="p-3 sm:p-4">
           <div className="flex min-w-0 items-center gap-3 rounded-xl bg-slate-50 p-3 dark:bg-white/5">
-            <div className="relative h-12 w-12 shrink-0">
-              <img src={user.avatar} className="h-full w-full rounded-full object-cover" alt="" />
+            <button
+              type="button"
+              onClick={() => { openProfileEditor(); setSettingsOpen(true); }}
+              aria-label="Edit profile picture and name"
+              className="group relative grid h-12 w-12 shrink-0 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0C1227]"
+            >
+              <img src={user.avatar} className="h-12 w-12 rounded-full object-cover" alt="" />
+              <span className="absolute inset-0 grid place-items-center rounded-full bg-black/0 text-white transition group-hover:bg-black/40 group-focus-visible:bg-black/40">
+                <Pencil size={16} className="opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100" />
+              </span>
               <span className="absolute -bottom-0.5 right-0 h-3.5 w-3.5 rounded-full border-2 border-white bg-green-500 dark:border-[#0C1227]" />
-            </div>
+            </button>
             <div className="min-w-0">
               <h2 className="truncate font-semibold text-slate-900 dark:text-white">{user.name}</h2>
               <p className="truncate text-sm text-slate-500 dark:text-slate-400">{user.email}</p>
@@ -312,20 +384,23 @@ export default function ProfileDropDown({ user, onProfileUpdate, onStopSharing, 
                     </p>
                     {editingProfile ? (
                       <div className="mt-4 space-y-4">
-                        <div className="flex items-center gap-4">
-                          <img src={profileAvatar} alt="Profile preview" className="h-16 w-16 shrink-0 rounded-full object-cover" />
-                          <label className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-slate-300 px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/10">
-                            Choose picture
-                            <input type="file" accept="image/*" onChange={(event) => selectProfilePicture(event.target.files?.[0])} className="sr-only" />
-                          </label>
+                        <div className="flex flex-col items-center gap-2">
+                          <div className="relative grid h-20 w-20 place-items-center">
+                            <img src={profileAvatar} alt="Profile preview" className="h-20 w-20 rounded-full object-cover" />
+                            <label aria-label="Choose profile picture" className="absolute bottom-0 right-0 grid h-8 w-8 cursor-pointer place-items-center rounded-full border-2 border-white bg-[#5046E4] text-white shadow transition hover:bg-[#4338ca] dark:border-[#0C1227]">
+                              <Pencil size={14} />
+                              <input type="file" accept="image/*" onChange={(event) => selectProfilePicture(event.target.files?.[0])} className="sr-only" />
+                            </label>
+                          </div>
+                          <span className="text-xs text-slate-500 dark:text-slate-400">Click the pencil to change your photo</span>
                         </div>
                         <label htmlFor="profile-name" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
                           Name
                           <input id="profile-name" required maxLength={80} value={profileName} onChange={(event) => setProfileName(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-900 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15 dark:border-white/15 dark:bg-white/5 dark:text-white" />
                         </label>
                         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                          <button type="button" onClick={() => setEditingProfile(false)} className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm font-medium dark:border-white/15">Cancel</button>
-                          <button type="submit" className="min-h-11 rounded-lg bg-[#5046E4] px-3 text-sm font-semibold text-white transition hover:bg-[#4338ca]">Save profile</button>
+                          <button type="button" onClick={() => setEditingProfile(false)} className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm font-medium dark:border-white/15 cursor-pointer">Cancel</button>
+                          <button type="submit" className="min-h-11 rounded-lg bg-[#5046E4] px-3 text-sm font-semibold text-white transition hover:bg-[#4338ca] cursor-pointer">Save profile</button>
                         </div>
                       </div>
                     ) : (
