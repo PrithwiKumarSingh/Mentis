@@ -1,11 +1,36 @@
-export const otpTemplate = (otp:string) => {
-    const code = String(otp);
+// src/templates/otp.template.ts
 
-    if (!/^\d{6}$/.test(code)) {
-        throw new Error("Invalid OTP");
-    }
+type OtpPurpose = "signup" | "password-reset";
 
-    return `
+export const otpTemplate = (
+  otp: string,
+  purpose: OtpPurpose = "signup"
+) => {
+  const code = String(otp);
+
+  if (!/^\d{6}$/.test(code)) {
+    throw new Error("Invalid OTP");
+  }
+
+  const isPasswordReset = purpose === "password-reset";
+
+  const heading = isPasswordReset
+    ? "Reset your password"
+    : "Verify your email";
+
+  const description = isPasswordReset
+    ? "Use the code below to reset your Mentis password."
+    : "Use the verification code below to complete your Mentis account setup.";
+
+  const codeLabel = isPasswordReset
+    ? "PASSWORD RESET CODE"
+    : "VERIFICATION CODE";
+
+  const bottomMessage = isPasswordReset
+    ? "If you didn't request a password reset, you can safely ignore this email."
+    : "Do not share this code with anyone. If you didn't request it, simply ignore this email.";
+
+  return `
     <div style="background:#0b0e1c;padding:24px 12px;
                 font-family:Arial,sans-serif;">
 
@@ -28,13 +53,12 @@ export const otpTemplate = (otp:string) => {
                        margin:24px 0;">
 
             <h2 style="text-align:center;font-size:22px;">
-                Verify your email
+                ${heading}
             </h2>
 
             <p style="color:#a3adc2;line-height:1.6;
                       text-align:center;font-size:14px;">
-                Use the verification code below to complete
-                your Mentis account setup.
+                ${description}
             </p>
 
             <div style="background:#242044;
@@ -44,7 +68,7 @@ export const otpTemplate = (otp:string) => {
 
                 <p style="color:#b5a7ff;font-size:12px;
                           letter-spacing:1px;margin:0;">
-                    VERIFICATION CODE
+                    ${codeLabel}
                 </p>
 
                 <h1 style="color:#c4b5fd;font-size:36px;
@@ -59,8 +83,7 @@ export const otpTemplate = (otp:string) => {
 
             <p style="color:#949db5;font-size:13px;
                       line-height:1.6;">
-                Do not share this code with anyone.
-                If you didn't request it, simply ignore this email.
+                ${bottomMessage}
             </p>
 
             <hr style="border:0;border-top:1px solid #2b3046;
@@ -74,5 +97,5 @@ export const otpTemplate = (otp:string) => {
 
         </div>
     </div>
-    `;
+  `;
 };

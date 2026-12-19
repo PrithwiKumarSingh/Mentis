@@ -1,7 +1,7 @@
 import nodemailer from "nodemailer";
 import { otpTemplate } from "../utils/otpTemplate";
 
-const transpoter = nodemailer.createTransport({
+const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: {
         user: process.env.EMAIL_USER,
@@ -9,13 +9,26 @@ const transpoter = nodemailer.createTransport({
     }
 })
 
-export async function sendSignupOtp(email:string, otp: string ) {
-    const info = await transpoter.sendMail({
-        from: `"Mentis Security" <${process.env.EMAIL_USER}>`,
-        to: email,
-        subject: "Mentis — Verify your email address",
-        text: `Your Mentis verification code is ${otp}. It expires in 10 minutes.`,
-        html: otpTemplate(otp)
+export async function sendSignupOtp(
+  email: string,
+  otp: string
+) {
+  await transporter.sendMail({
+    from: `"Mentis" <${process.env.EMAIL_USER}>`,
+    to: email,
+    subject: "Verify your Mentis account",
+    html: otpTemplate(otp, "signup"),
+  });
+}
 
-    })
+export async function sendPasswordResetOtp(
+  email: string,
+  otp: string
+) {
+  await transporter.sendMail({
+    from: `"Mentis" <${process.env.EMAIL_USER}>`,
+    to: email,
+    subject: "Reset your Mentis password",
+    html: otpTemplate(otp, "password-reset"),
+  });
 }

@@ -12,7 +12,7 @@ type AuthInput = {
     email: unknown;
     password: unknown;
 }
-function normalizeEmail(email: unknown): string {
+export function normalizeEmail(email: unknown): string {
   if (typeof email !== "string") {
     throw new AppError("Email is required", 400);
   }
@@ -30,7 +30,7 @@ function normalizeEmail(email: unknown): string {
   return normalizedEmail;
 }
 
-function validatePassword(password: unknown): string {
+export function validatePassword(password: unknown): string {
   if (typeof password !== "string" || !password) {
     throw new AppError("Password is required", 400);
   }
