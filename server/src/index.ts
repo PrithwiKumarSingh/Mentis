@@ -1,18 +1,16 @@
 import passport from "./config/passport";
 import express from "express";
 import { main } from "./db";
-import { User } from "./models/user";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import { FRONTEND_URL } from "./config/config";
 import googleAuthRouter from "./routes/googleAuth.routes";
-import bcrypt from "bcrypt";
-
 import authRouter from "./routes/auth.routes"
 import brainRouter from "./routes/brain.routes"
 import contentRouter from "./routes/content.routes"
 import trashRouter from "./routes/trash.routes"
 import userRouter from "./routes/user.routes"
+import { errorMiddleware } from "./middleware/error.middleware";
 
 const app = express();
 app.use(express.json());
@@ -35,28 +33,7 @@ app.use("/api/v1/content", contentRouter);
 app.use("/api/v1/brain", brainRouter)
 app.use("/api/v1/trash", trashRouter)
 
-
-
-
-// app.post("/api/v1/signup/request-otp", async (req, res) => {
-//   const email = req.body.email.trim().toLowerCase();
-//   const password = req.body.password;
-
-//   if (!email || !password) {
-//     res.status(401).json({ message: "Email and Password are required" });
-//   }
-
-//   try {
-//     const existingUser = await User.findOne({ email });
-
-//     if (existingUser) {
-//       res.status(409).json({ message: "Email already Register." });
-//     }
-
-//     const hashedPassword = await bcrypt.hash(password, 12);
-//     const name = email.replace(/@.*$/, "").replace(/\d/g, "");
-//   } catch (error) {}
-// });
+app.use(errorMiddleware);
 
 main()
   .then(() => {

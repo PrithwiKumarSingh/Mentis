@@ -42,14 +42,35 @@ export const authController = {
               });
     }),
 
-    signup: asyncHandler(async (req, res) => {
-            const result = await authService.signup({
-              email: req.body.email,
-              password: req.body.password
-            })
-            res.status(201).json({
-            email: result.email,
-            message: "Signup successful",
-          });
+    requestSignupOtp: asyncHandler(async (req:Request, res:Response) => {
+                        const result = await authService.requestSignupOtp(
+                          req.body.email,
+                          req.body.password
+                        )
+
+                        res.status(200).json({
+                          success:true,
+                          message: result.message
+                        })
+    }),
+
+    verifySignupOtp: asyncHandler(async (req:Request, res:Response) => {
+                      const result = await authService.verifySignupOtp(req.body.email, req.body.otp);
+                      res.cookie("token", result.token, cookieOptions);
+
+                      res.status(201).json({
+                        success: true,
+                        user: result.user,
+                        message: "Account created successfully",
+                      });
+    }),
+
+    resendSignupOtp: asyncHandler(async (req:Request, res:Response)=>{
+                        const result =await authService.resendSignupOtp(req.body.email);
+                        
+                        res.status(200).json({
+                          success: true,
+                          message: result.message,
+                        });
     })
 }

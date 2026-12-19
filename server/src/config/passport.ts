@@ -38,6 +38,7 @@ passport.use(
             name,
             email,
             avatar,
+            isEmailVerified: true,
           });
         }
 

@@ -22,8 +22,17 @@ const userSchema = new Schema(
     },
     password: {
       type: String,
-      select: false
+      select: false,
+      requird: false
 
+    },
+    isEmailVerified: {
+      type: Boolean,
+      default: false,
+    },
+    emailVerifiedAt: {
+      type: Date,
+      default: null,
     },
     avatar: {
       type: String,
