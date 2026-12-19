@@ -1,13 +1,14 @@
 import { asyncHandler } from "../utils/asyncHandler";
 import { Request, Response } from "express";
 import * as userService from "../services/user.service"
+import { NODE_ENV } from "../config/config";
 
 
 const cookieOptions = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
+  secure: NODE_ENV === "production",
   sameSite:
-    process.env.NODE_ENV === "production"
+    NODE_ENV === "production"
       ? "none"
       : "lax",
   path: "/",

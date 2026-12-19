@@ -49,3 +49,8 @@ if(!process.env.CLOUDINARY_API_SECRET){
   throw new Error("CLOUDINARY_API_SECRET missing");
 }
 export const CLOUDINARY_API_SECRET = process.env.CLOUDINARY_API_SECRET
+
+if(!process.env.NODE_ENV){
+  throw new Error("NODE_ENV missing");
+}
+export const NODE_ENV = process.env.NODE_ENV
