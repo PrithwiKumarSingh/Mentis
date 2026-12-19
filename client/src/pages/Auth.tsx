@@ -206,6 +206,8 @@ export default function Auth() {
       setLoading(true);
       await axios.post(`${BACKEND_URL}/api/v1/auth/forgot-password/request-otp`, {
         email: normalizedEmail,
+      }, {
+        withCredentials: true,
       });
       setForgotEmail(normalizedEmail);
       setOtp(["", "", "", "", "", ""]);
@@ -253,6 +255,8 @@ export default function Auth() {
         email: forgotEmail,
         otp: otp.join(""),
         newPassword,
+      }, {
+        withCredentials: true,
       });
       setForgotStep(null);
       setEmail(forgotEmail);
@@ -323,6 +327,7 @@ export default function Auth() {
       const response = await axios.post(
         `${BACKEND_URL}/api/v1/auth/forgot-password/request-otp`,
         { email: forgotEmail },
+        {withCredentials: true}
       );
       setResendSeconds(60);
       toast(response.data.message || "A new verification code has been sent.", {

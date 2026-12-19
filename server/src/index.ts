@@ -3,7 +3,7 @@ import express from "express";
 import { main } from "./db";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import { FRONTEND_URL } from "./config/config";
+// import { FRONTEND_URL } from "./config/config";
 import googleAuthRouter from "./routes/googleAuth.routes";
 import authRouter from "./routes/auth.routes"
 import brainRouter from "./routes/brain.routes"
@@ -13,10 +13,36 @@ import userRouter from "./routes/user.routes"
 import { errorMiddleware } from "./middleware/error.middleware";
 
 const app = express();
+const allowedOrigins = [
+  "https://usementis.app",
+  "https://www.usementis.app",
+  "http://localhost:5173",
+];
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      console.log("Request origin:", origin);
+
+      // Allows Postman/server-to-server requests
+      if (!origin) {
+        return callback(null, true);
+      }
+
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      console.log("Blocked origin:", origin);
+      return callback(null, false);
+    },
+    credentials: true,
+  })
+);
+
 app.use(express.json());
 app.use(passport.initialize());
 app.use(cookieParser());
-app.use(cors({ origin: FRONTEND_URL, credentials: true }));
 
 app.use("/api/auth", googleAuthRouter);
 
