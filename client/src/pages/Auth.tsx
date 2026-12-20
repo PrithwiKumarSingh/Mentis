@@ -96,6 +96,7 @@ export default function Auth() {
 
       localStorage.setItem("username", response.data.email);
       localStorage.setItem("token", response.data.token);
+      localStorage.removeItem("mentis.signed-out");
       navigate("/dashboard");
       toast("Login Successfully", {
         position: "bottom-right",
@@ -190,6 +191,7 @@ export default function Auth() {
       "username",
       response.data.user.email
     );
+    localStorage.removeItem("mentis.signed-out");
     sessionStorage.removeItem(SIGNUP_OTP_STEP_KEY);
     sessionStorage.removeItem(SIGNUP_OTP_EMAIL_KEY);
 

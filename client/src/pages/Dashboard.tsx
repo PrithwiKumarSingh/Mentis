@@ -53,6 +53,7 @@ async function verifyUser() {
 
     setHash(response.data.hash);
     setUser(res.data.user);
+    localStorage.removeItem("mentis.signed-out");
     setAuthenticated(true);
   } catch (err) {
     localStorage.clear();
@@ -323,7 +324,7 @@ if(authenticated == false){
    
         {
           filteredContent.length > 0 || (creatingContent && filter !== "trash") ?  <div className='mt-5 grid min-w-0 grid-cols-1 gap-4 md:grid-cols-1 lg:grid-cols-2 lg:gap-6 xl:grid-cols-4'> {
-      creatingContent && filter !== "trash" && <article aria-busy="true" aria-label="New content loading" className="h-[31rem] min-w-0 animate-pulse overflow-hidden rounded-[20px] border border-violet-200 bg-white p-4 shadow-sm dark:border-violet-400/20 dark:bg-[#10142b] sm:p-5">
+      creatingContent && filter !== "trash" && <article aria-busy="true" aria-label="New content loading" className="h-124 min-w-0 animate-pulse overflow-hidden rounded-[20px] border border-violet-200 bg-white p-4 shadow-sm dark:border-violet-400/20 dark:bg-[#10142b] sm:p-5">
         <div className="flex items-center justify-between gap-3"><div className="h-8 w-20 rounded-full bg-slate-200 dark:bg-white/10" /><div className="flex gap-2"><div className="h-9 w-9 rounded-full bg-slate-200 dark:bg-white/10" /><div className="h-9 w-9 rounded-full bg-slate-200 dark:bg-white/10" /></div></div>
         <div className="mt-4 aspect-video rounded-xl bg-slate-100 dark:bg-white/5" />
         <div className="mt-5 h-5 w-3/4 rounded bg-slate-200 dark:bg-white/10" />

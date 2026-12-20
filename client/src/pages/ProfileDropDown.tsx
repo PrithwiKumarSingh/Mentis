@@ -83,6 +83,7 @@ const [profileAvatar, setProfileAvatar] =
       setLoggingOut(true);
       await axios.post(`${BACKEND_URL}/api/v1/auth/logout`, {}, { withCredentials: true });
       localStorage.clear();
+      localStorage.setItem("mentis.signed-out", "true");
       sessionStorage.clear();
       dispatch(clearContent());
       onClose();
@@ -105,6 +106,7 @@ const [profileAvatar, setProfileAvatar] =
       setDeleting(true);
       await axios.delete(`${BACKEND_URL}/api/v1/users/me`, { withCredentials: true });
       localStorage.clear();
+      localStorage.setItem("mentis.signed-out", "true");
       sessionStorage.clear();
       dispatch(clearContent());
       try {
