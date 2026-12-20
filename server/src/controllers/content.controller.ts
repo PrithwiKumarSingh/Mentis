@@ -8,12 +8,16 @@ import * as contentService from "../services/content.service"
 
 export const contentController = {
     create: asyncHandler(async (req: Request, res: Response) => {
-                const {type, title, link } = req.body;
+                const {type, title, link, createdAt } = req.body;
+                const restoreCreatedAt = createdAt ? new Date(createdAt) : undefined;
                 const content = await contentService.createContent({
                     userId: req.userId,
                     type, 
                     link,
-                    title
+                    title,
+                    ...(restoreCreatedAt && !Number.isNaN(restoreCreatedAt.getTime())
+                        ? { createdAt: restoreCreatedAt }
+                        : {}),
                 })
                 res.status(201).json({
                     message: "Content added successfully",

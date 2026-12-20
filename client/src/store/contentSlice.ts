@@ -38,6 +38,12 @@ const contentSlice = createSlice({
         ) => {
             state.loading = action.payload;
         },
+
+        clearContent: (state) => {
+            state.contents = [];
+            state.trashContent = [];
+            state.loading = false;
+        },
     },
 });
 
@@ -45,6 +51,7 @@ export const {
     setContents,
     setTrashContent,
     setLoading,
+    clearContent,
 } = contentSlice.actions;
 
 export default contentSlice.reducer;

@@ -6,6 +6,7 @@ import { ShareIcon } from '../components/icons/ShareIcon';
 import { Card } from '../components/ui/Card';
 import { CreateContentModal } from '../components/ui/CreateContentModal';
 import { useEffect, useRef, useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { Sidebar } from '../components/ui/Sidebar';
 import { useContent } from '../components/hooks/useContent';
 import { ShareContentModel } from '../components/ui/ShareContentModel';
@@ -13,12 +14,16 @@ import { Navigate, } from 'react-router-dom';
 import axios from 'axios';
 import { BACKEND_URL } from '../config';
 import { DashboardShimmer } from '../components/Shimmer/DashboardShimmer';
-import { Slide, toast } from 'react-toastify';
+import { toast } from '../utils/toast';
 import { MdMenu } from "react-icons/md";
 import ProfileDropdown from "./ProfileDropDown";
+import { clearContent } from '../store/contentSlice';
+import type { AppDispatch } from '../store/store';
 
 export const Dashboard = () => {
+  const dispatch = useDispatch<AppDispatch>();
   const [openModal, setOpneModal] = useState(false);
+  const [creatingContent, setCreatingContent] = useState(false);
   const [shareModel, setShareModel] = useState(false);
   const {contents,refresh, trashRefresh, trashContent,loading} = useContent();
   const [hash, setHash] = useState<string|null>(null);
@@ -50,8 +55,9 @@ async function verifyUser() {
     setUser(res.data.user);
     setAuthenticated(true);
   } catch (err) {
-    localStorage.removeItem("token");
-    localStorage.removeItem("username");
+    localStorage.clear();
+    sessionStorage.clear();
+    dispatch(clearContent());
     setAuthenticated(false);
   }
 }
@@ -90,12 +96,18 @@ if(authenticated == false){
   }
 
 
-  const filteredContent = (filter == "trash" 
-                          ? trashContent 
-                          : filter == "all" 
-                          ? contents
-                          : contents.filter((item:any)=>item.type === filter)
-                        ).filter((item:any)=> item.metadata.description.toLowerCase().includes(search.toLowerCase()))
+  const filteredContent = (filter === "trash"
+    ? trashContent
+    : filter === "all"
+      ? contents
+      : contents.filter((item: any) => item.type === filter)
+  )
+    .filter((item: any) => (item.metadata?.description ?? "").toLowerCase().includes(search.trim().toLowerCase()))
+    .sort((a: any, b: any) => {
+      const dateA = filter === "trash" ? a.deletedAt : a.createdAt;
+      const dateB = filter === "trash" ? b.deletedAt : b.createdAt;
+      return new Date(dateB ?? 0).getTime() - new Date(dateA ?? 0).getTime();
+    });
                         
   const avtar = user?.avatar || "https://media.istockphoto.com/id/2151669184/vector/vector-flat-illustration-in-grayscale-avatar-user-profile-person-icon-gender-neutral.jpg?s=612x612&w=0&k=20&c=UEa7oHoOL30ynvmJzSCIPrwwopJdfqzBs0q69ezQoM8="
 
@@ -110,7 +122,6 @@ if(authenticated == false){
                 position : "bottom-right",
                 theme : "colored",
                 type : "success", 
-                transition: Slide,
                 autoClose : 3000
             })
       }catch(err){
@@ -118,7 +129,6 @@ if(authenticated == false){
                 position : "bottom-right",
                 theme : "colored",
                 type : "error", 
-                transition: Slide,
                 autoClose : 3000
             })
       }
@@ -154,7 +164,7 @@ if(authenticated == false){
         </div>
 
    <main className='w-full min-w-0 p-3 sm:p-4 md:ml-72 md:w-[calc(100%-18rem)] md:px-6 lg:px-8'>
-    <CreateContentModal open={openModal} onClose={()=>{setOpneModal(false)}} refresh={refresh}/>
+    <CreateContentModal open={openModal} onClose={()=>{setOpneModal(false)}} refresh={refresh} onPendingChange={setCreatingContent}/>
       {
         hash && 
     <ShareContentModel hash={hash} open={shareModel} onClose={()=>{setShareModel(false)}} />
@@ -312,8 +322,17 @@ if(authenticated == false){
     }
    
         {
-          filteredContent.length > 0 ?  <div className='mt-5 grid min-w-0 grid-cols-1 gap-4 md:grid-cols-1 lg:grid-cols-2 lg:gap-6 xl:grid-cols-4'> {
-      filteredContent.map(({title,type,link, _id, metadata, createdAt, deletedAt,ai,readingTime,wordCount})=><Card 
+          filteredContent.length > 0 || (creatingContent && filter !== "trash") ?  <div className='mt-5 grid min-w-0 grid-cols-1 gap-4 md:grid-cols-1 lg:grid-cols-2 lg:gap-6 xl:grid-cols-4'> {
+      creatingContent && filter !== "trash" && <article aria-busy="true" aria-label="New content loading" className="h-[31rem] min-w-0 animate-pulse overflow-hidden rounded-[20px] border border-violet-200 bg-white p-4 shadow-sm dark:border-violet-400/20 dark:bg-[#10142b] sm:p-5">
+        <div className="flex items-center justify-between gap-3"><div className="h-8 w-20 rounded-full bg-slate-200 dark:bg-white/10" /><div className="flex gap-2"><div className="h-9 w-9 rounded-full bg-slate-200 dark:bg-white/10" /><div className="h-9 w-9 rounded-full bg-slate-200 dark:bg-white/10" /></div></div>
+        <div className="mt-4 aspect-video rounded-xl bg-slate-100 dark:bg-white/5" />
+        <div className="mt-5 h-5 w-3/4 rounded bg-slate-200 dark:bg-white/10" />
+        <div className="mt-3 space-y-2"><div className="h-3 w-full rounded bg-slate-100 dark:bg-white/5" /><div className="h-3 w-5/6 rounded bg-slate-100 dark:bg-white/5" /><div className="h-3 w-2/3 rounded bg-slate-100 dark:bg-white/5" /></div>
+        <div className="mt-7 border-t border-slate-200 pt-4 dark:border-white/10"><div className="h-3 w-1/2 rounded bg-slate-100 dark:bg-white/5" /></div>
+      </article>
+      }
+      {
+      filteredContent.map(({title,type,link, _id, metadata, createdAt, deletedAt, originalCreatedAt,ai,readingTime,wordCount})=><Card
                 key={_id} 
                 title={title} 
                 type={type}
@@ -324,6 +343,7 @@ if(authenticated == false){
                 trashRefresh={trashRefresh}
                 createdAt={createdAt}
                 deletedAt={deletedAt}
+                originalCreatedAt={originalCreatedAt}
                 isTrash={filter=="trash"? true : false}
                 summaries={ai.summaries}
                 readingTime={readingTime}

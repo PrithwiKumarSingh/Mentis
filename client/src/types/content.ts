@@ -29,6 +29,8 @@ export interface Content {
 
     deletedAt?: string;
 
+    originalCreatedAt?: string;
+
     readingTime: number;
 
     wordCount: number;

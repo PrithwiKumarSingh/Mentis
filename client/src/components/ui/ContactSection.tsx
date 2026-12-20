@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { Slide, toast } from "react-toastify";
+import { toast } from "../../utils/toast";
 
 export default function ContactSection() {
   return (
@@ -203,7 +203,6 @@ export default function ContactSection() {
                 position : "bottom-right",
                 theme : "colored",
                 type : "error", 
-                transition: Slide,
                 autoClose : 3000
             })
           }}

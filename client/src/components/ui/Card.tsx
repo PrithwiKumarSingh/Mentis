@@ -6,7 +6,7 @@ import { DeleteIcon } from "../icons/DeleteIcon";
 import { ShareIcon } from "../icons/ShareIcon";
 import { useState } from "react";
 import { ShareContentModel } from "./ShareContentModel";
-import { Slide, toast } from "react-toastify";
+import { toast } from "../../utils/toast";
 import {motion} from "motion/react"
 import { RiLoopLeftFill } from "react-icons/ri";
 import { formatDistanceToNow } from "date-fns";
@@ -34,6 +34,7 @@ interface CardProps{
     refresh? : ()=>void;
     createdAt: string;
     deletedAt?: string;
+    originalCreatedAt?: string;
     isTrash? : boolean;
     trashRefresh? : ()=>void
     wordCount? : number
@@ -60,7 +61,7 @@ function ContentTypeIcon({ type }: { type: string }) {
 
 const actionButtonClass = "grid h-11 w-11 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 transition duration-200 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 dark:border-white/10 dark:bg-[#090c1c]/70 dark:text-slate-300 dark:hover:border-violet-400/40 dark:hover:bg-violet-500/20 dark:hover:text-white lg:h-9 lg:w-9 xl:h-8 xl:w-8 hover:cursor-pointer ";
 
-export function Card({type, link, title, metadata, _id, createdAt, isTrash,deletedAt, isShare, trashRefresh, refresh, summaries, readingTime,wordCount}: CardProps){
+export function Card({type, link, title, metadata, _id, createdAt, isTrash, deletedAt, originalCreatedAt, isShare, trashRefresh, refresh, summaries, readingTime,wordCount}: CardProps){
     const [shareModel, setShareModel] = useState(false);
     const [loading, setLoading] = useState(false)
     const [recover, setRecover] = useState(false)
@@ -83,7 +84,6 @@ export function Card({type, link, title, metadata, _id, createdAt, isTrash,delet
                 position : "bottom-right",
                 theme : "colored",
                 type : "warning", 
-                transition: Slide,
                 autoClose : 3000
             })
 
@@ -93,7 +93,6 @@ export function Card({type, link, title, metadata, _id, createdAt, isTrash,delet
                 position : "bottom-right",
                 theme : "colored",
                 type : "error", 
-                transition: Slide,
                 autoClose : 3000
             })
     }finally{
@@ -121,7 +120,6 @@ export function Card({type, link, title, metadata, _id, createdAt, isTrash,delet
                 position : "bottom-right",
                 theme : "colored",
                 type : "warning", 
-                transition: Slide,
                 autoClose : 3000
             })
 
@@ -142,7 +140,8 @@ export function Card({type, link, title, metadata, _id, createdAt, isTrash,delet
             type,
             title,
             link,
-            metadata
+            metadata,
+            createdAt: originalCreatedAt ?? createdAt,
             
         }, {withCredentials:true})
          
@@ -150,7 +149,6 @@ export function Card({type, link, title, metadata, _id, createdAt, isTrash,delet
                 position : "bottom-right",
                 theme : "colored",
                 type : "success", 
-                transition: Slide,
                 autoClose : 3000
             })
             await trashContentDelete(_id);
@@ -161,7 +159,6 @@ export function Card({type, link, title, metadata, _id, createdAt, isTrash,delet
                 position : "bottom-right",
                 theme : "colored",
                 type : "error", 
-                transition: Slide,
                 autoClose : 3000
             })
     }finally{

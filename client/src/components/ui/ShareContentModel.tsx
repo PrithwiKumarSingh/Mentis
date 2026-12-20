@@ -7,7 +7,7 @@ import { TbMailFilled } from "react-icons/tb";
 import { GoCopy } from "react-icons/go";
 import { SocalMediaIcon } from "../icons/SocialMediaIcon";
 import { FRONTEND_URL } from "../../config";
-import { Slide, toast } from "react-toastify";
+import { toast } from "../../utils/toast";
 
 interface Metadata {
   title?: string;
@@ -37,7 +37,6 @@ export function ShareContentModel({
       position: "bottom-right",
       theme: "colored",
       type: "info",
-      transition: Slide,
       autoClose: 3000,
     });
     window.setTimeout(() => setCopied(false), 5000);

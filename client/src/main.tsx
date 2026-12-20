@@ -14,6 +14,13 @@ createRoot(document.getElementById('root')!).render(
             <App />
         </Provider>
     </ThemeProvider>
-    <ToastContainer/>
+    <ToastContainer
+        position="bottom-right"
+        limit={2}
+        newestOnTop
+        closeButton
+        pauseOnFocusLoss
+        role="status"
+    />
     </React.StrictMode>
 )

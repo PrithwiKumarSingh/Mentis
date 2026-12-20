@@ -1,6 +1,6 @@
 import { Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Slide, toast } from "react-toastify";
+import { toast } from "../../utils/toast";
 
 const plans = [
   { plan: "Plan 1", name: "Free", price: "₹0", period: "/ forever", features: ["100 saved items", "No AI summaries", "Basic content management"], action: "Get started free", featured: false },
@@ -9,7 +9,7 @@ const plans = [
 ];
 
 function showSoon() {
-  toast.info("Pricing and checkout will be unlocked soon.", { position: "bottom-right", theme: "colored", transition: Slide, autoClose: 3000 });
+  toast.info("Pricing and checkout will be unlocked soon.");
 }
 
 export function Pricing() {

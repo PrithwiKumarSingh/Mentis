@@ -10,12 +10,15 @@ import {
 } from "lucide-react";
 import { TbWorldShare } from "react-icons/tb";
 import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import { createPortal } from "react-dom";
 import { useEffect, useState, type FormEvent } from "react";
 import axios from "axios";
-import { Slide, toast } from "react-toastify";
+import { toast } from "../utils/toast";
 import { useTheme } from "../components/Embed/ThemeContext";
 import { BACKEND_URL } from "../config";
+import { clearContent } from "../store/contentSlice";
+import type { AppDispatch } from "../store/store";
 
 type Props = {
   user: {
@@ -32,6 +35,7 @@ type Props = {
 export default function ProfileDropDown({ user, onProfileUpdate, onStopSharing, onClose }: Props) {
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const dispatch = useDispatch<AppDispatch>();
   const [hash, setHash] = useState<string | null>(user.hash ?? null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [deleteArmed, setDeleteArmed] = useState(false);
@@ -61,7 +65,6 @@ const [profileAvatar, setProfileAvatar] =
           position: "bottom-right",
           theme: "colored",
           type: "success",
-          transition: Slide,
           autoClose: 3000,
         });
       }
@@ -70,7 +73,6 @@ const [profileAvatar, setProfileAvatar] =
         position: "bottom-right",
         theme: "colored",
         type: "error",
-        transition: Slide,
         autoClose: 3000,
       });
     }
@@ -80,16 +82,16 @@ const [profileAvatar, setProfileAvatar] =
     try {
       setLoggingOut(true);
       await axios.post(`${BACKEND_URL}/api/v1/auth/logout`, {}, { withCredentials: true });
-      localStorage.removeItem("token");
-      localStorage.removeItem("username");
+      localStorage.clear();
+      sessionStorage.clear();
+      dispatch(clearContent());
       onClose();
-      navigate("/auth/google", { replace: true });
+      navigate("/", { replace: true });
     } catch {
       toast("Could not log out. Please try again.", {
         position: "bottom-right",
         theme: "colored",
         type: "error",
-        transition: Slide,
         autoClose: 3000,
       });
     } finally {
@@ -102,8 +104,9 @@ const [profileAvatar, setProfileAvatar] =
     try {
       setDeleting(true);
       await axios.delete(`${BACKEND_URL}/api/v1/users/me`, { withCredentials: true });
-      localStorage.removeItem("token");
-      localStorage.removeItem("username");
+      localStorage.clear();
+      sessionStorage.clear();
+      dispatch(clearContent());
       try {
         await axios.post(`${BACKEND_URL}/api/v1/auth/logout`, {}, { withCredentials: true });
       } catch {
@@ -113,17 +116,15 @@ const [profileAvatar, setProfileAvatar] =
         position: "bottom-right",
         theme: "colored",
         type: "success",
-        transition: Slide,
         autoClose: 3000,
       });
       onClose();
-      navigate("/auth/google", { replace: true });
+      navigate("/", { replace: true });
     } catch (error: any) {
       toast(error?.response?.data?.message || "Account deletion failed. Please try again.", {
         position: "bottom-right",
         theme: "colored",
         type: "error",
-        transition: Slide,
         autoClose: 3000,
       });
     } finally {
@@ -148,7 +149,6 @@ function openProfileEditor() {
       position: "bottom-right",
       theme: "colored",
       type: "error",
-      transition: Slide,
       autoClose: 3000,
     });
 
@@ -160,7 +160,6 @@ function openProfileEditor() {
       position: "bottom-right",
       theme: "colored",
       type: "error",
-      transition: Slide,
       autoClose: 3000,
     });
 
@@ -220,7 +219,6 @@ async function saveProfile(
       position: "bottom-right",
       theme: "colored",
       type: "success",
-      transition: Slide,
       autoClose: 3000,
     });
   } catch (error: any) {
@@ -232,7 +230,6 @@ async function saveProfile(
       position: "bottom-right",
       theme: "colored",
       type: "error",
-      transition: Slide,
       autoClose: 3000,
     });
   }

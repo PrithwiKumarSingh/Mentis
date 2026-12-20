@@ -9,11 +9,12 @@ type CreateContentInput = {
     type: string;
     title: string;
     link: string;
+    createdAt?: Date;
 }
 
 
 export async function createContent(input: CreateContentInput) {
-    const {type, userId, title, link} = input;
+    const {type, userId, title, link, createdAt} = input;
 
     const {result} = await ogs({
         url: link
@@ -24,6 +25,7 @@ export async function createContent(input: CreateContentInput) {
         type,
         title,
         link,
+        ...(createdAt ? { createdAt } : {}),
         metadata:{
             title: result.ogTitle || "",
             description: result.ogDescription || "",
@@ -45,7 +47,7 @@ export async function createContent(input: CreateContentInput) {
 export async function getUserContent(userId: string){
     const content = await contentModel.find({userId})
                     .populate("userId", "name")
-                    .sort({ createAt: -1});
+                    .sort({ createdAt: -1});
 
     return content;
 }
@@ -63,6 +65,7 @@ export async function moveToTrash(userId: string, contentId: string) {
     await trashModel.create({
         ...content.toObject(),
         deletedAt: new Date(),
+        originalCreatedAt: content.createdAt,
     });
 
   await contentModel.deleteOne({

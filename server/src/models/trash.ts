@@ -136,6 +136,9 @@ const trashSchema = new Schema({
             default : Date.now,
             expires : 60 * 60 * 24 * 30,
         },
+        originalCreatedAt: {
+            type: Date,
+        },
         tags : [{type: mongoose.Types.ObjectId, ref:"Tag"}],
         userId : {type: mongoose.Types.ObjectId, ref:"user", required:true}
 }, {timestamps:true})

@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import axios from 'axios'
 import { BACKEND_URL } from "../config";
 import { Link, useNavigate } from "react-router-dom";
-import { Slide, toast } from "react-toastify";
+import { toast } from "../utils/toast";
 import {motion} from "motion/react"
 
 
@@ -29,7 +29,6 @@ export default function Signup(){
                 position : "bottom-right",
                 theme : "colored",
                 type : "success", 
-                transition: Slide,
                 autoClose : 3000
             })
         }catch(err:any){
@@ -37,7 +36,6 @@ export default function Signup(){
                 position : "bottom-right",
                 theme : "colored",
                 type : "error", 
-                transition: Slide,
                 autoClose : 3000
             })
         }finally{

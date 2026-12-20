@@ -3,7 +3,7 @@ import axios from "axios";
 import { motion } from "motion/react";
 import { IoMdClose } from "react-icons/io";
 import { BACKEND_URL } from "../../config";
-import { Slide, toast } from "react-toastify";
+import { toast } from "../../utils/toast";
 
 type Category = "video" | "tweet" | "document" | "link";
 
@@ -18,10 +18,12 @@ export function CreateContentModal({
   open,
   onClose,
   refresh,
+  onPendingChange,
 }: {
   open: boolean;
   onClose: () => void;
-  refresh: () => void;
+  refresh: () => Promise<void> | void;
+  onPendingChange?: (pending: boolean) => void;
 }) {
   const [title, setTitle] = useState("");
   const [loading, setLoading] = useState(false);
@@ -30,8 +32,11 @@ export function CreateContentModal({
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (loading) return;
     try {
       setLoading(true);
+      onPendingChange?.(true);
+      onClose();
       const link = linkRef.current?.value;
 
       await axios.post(
@@ -39,13 +44,12 @@ export function CreateContentModal({
         { type, title, link },
         { withCredentials: true },
       );
+      await refresh();
       onClose();
-      refresh();
       toast("Create content successfully", {
         position: "bottom-right",
         theme: "colored",
         type: "success",
-        transition: Slide,
         autoClose: 3000,
       });
       setTitle("");
@@ -54,11 +58,11 @@ export function CreateContentModal({
         position: "bottom-right",
         theme: "colored",
         type: "error",
-        transition: Slide,
         autoClose: 3000,
       });
     } finally {
       setLoading(false);
+      onPendingChange?.(false);
     }
   }
 
@@ -100,6 +104,7 @@ export function CreateContentModal({
             Title
             <input
               id="cc-title"
+              required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Give it a name"
@@ -111,6 +116,7 @@ export function CreateContentModal({
             Link
             <input
               id="cc-link"
+              required
               ref={linkRef}
               placeholder="https://..."
               inputMode="url"

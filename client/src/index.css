@@ -42,6 +42,41 @@ button:disabled,
   }
 }
 
+.Toastify__toast-container {
+  width: min(24rem, calc(100vw - 2rem));
+  z-index: 10000;
+}
+
+.Toastify__toast {
+  min-height: 3.5rem;
+  border: 1px solid rgb(226 232 240 / 0.95);
+  border-radius: 0.875rem;
+  padding: 0.75rem 0.875rem;
+  box-shadow: 0 12px 36px rgb(15 23 42 / 0.14);
+  font-family: inherit;
+}
+
+.Toastify__toast-body {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.Toastify__progress-bar {
+  height: 3px;
+}
+
+@media (max-width: 640px) {
+  .Toastify__toast-container--bottom-right {
+    right: auto;
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    left: 50%;
+    width: calc(100vw - 1.5rem);
+    padding: 0;
+    transform: translateX(-50%);
+  }
+}
+
 .tweet-scroll {
   scrollbar-width: thin;
   scrollbar-color: rgb(129 140 248 / 0.45) transparent;

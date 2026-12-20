@@ -5,25 +5,32 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import { LuBrain } from "react-icons/lu";
-import { Slide, toast } from "react-toastify";
+import { toast } from "../utils/toast";
 import { BACKEND_URL } from "../config";
 
 type AuthMode = "login" | "signup";
 type SignupStep = "details" | "otp";
 type ForgotStep = "email" | "otp" | "password";
+const SIGNUP_OTP_STEP_KEY = "mentis.signup.otp-step";
+const SIGNUP_OTP_EMAIL_KEY = "mentis.signup.otp-email";
 
 export default function Auth() {
   const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
   const navigate = useNavigate();
   const location = useLocation();
   const mode: AuthMode = location.pathname === "/signup" ? "signup" : "login";
+  const previousMode = useRef(mode);
   const [loading, setLoading] = useState(false);
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
-  const [signupStep, setSignupStep] = useState<SignupStep>("details");
+  const [signupStep, setSignupStep] = useState<SignupStep>(() =>
+    location.pathname === "/signup" && sessionStorage.getItem(SIGNUP_OTP_STEP_KEY) === "otp" ? "otp" : "details",
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [signupEmail, setSignupEmail] = useState("");
+  const [signupEmail, setSignupEmail] = useState(() =>
+    location.pathname === "/signup" ? sessionStorage.getItem(SIGNUP_OTP_EMAIL_KEY) ?? "" : "",
+  );
   const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
   const [resendSeconds, setResendSeconds] = useState(60);
   const [forgotStep, setForgotStep] = useState<ForgotStep | null>(null);
@@ -49,9 +56,23 @@ export default function Auth() {
   }, []);
 
   useEffect(() => {
+    if (previousMode.current !== mode) {
+      previousMode.current = mode;
+      setSignupStep("details");
+      setSignupEmail("");
+      setOtp(["", "", "", "", "", ""]);
+      setForgotStep(null);
+      sessionStorage.removeItem(SIGNUP_OTP_STEP_KEY);
+      sessionStorage.removeItem(SIGNUP_OTP_EMAIL_KEY);
+    }
+  }, [mode]);
+
+  function returnToSignupDetails() {
     setSignupStep("details");
     setOtp(["", "", "", "", "", ""]);
-  }, [mode]);
+    sessionStorage.removeItem(SIGNUP_OTP_STEP_KEY);
+    sessionStorage.removeItem(SIGNUP_OTP_EMAIL_KEY);
+  }
 
   useEffect(() => {
     if (!((mode === "signup" && signupStep === "otp") || forgotStep === "otp")) return;
@@ -80,7 +101,6 @@ export default function Auth() {
         position: "bottom-right",
         theme: "colored",
         type: "success",
-        transition: Slide,
         autoClose: 3000,
       });
     } catch {
@@ -88,7 +108,6 @@ export default function Auth() {
         position: "bottom-right",
         theme: "colored",
         type: "error",
-        transition: Slide,
         autoClose: 3000,
       });
     } finally {
@@ -123,6 +142,8 @@ export default function Auth() {
       setSignupEmail(signupEmailValue);
       setOtp(["", "", "", "", "", ""]);
       setResendSeconds(60);
+      sessionStorage.setItem(SIGNUP_OTP_STEP_KEY, "otp");
+      sessionStorage.setItem(SIGNUP_OTP_EMAIL_KEY, signupEmailValue);
       setSignupStep("otp");
 
       toast(
@@ -132,7 +153,6 @@ export default function Auth() {
           position: "bottom-right",
           theme: "colored",
           type: "success",
-          transition: Slide,
           autoClose: 3000,
         }
       );
@@ -148,7 +168,6 @@ export default function Auth() {
         position: "bottom-right",
         theme: "colored",
         type: "error",
-        transition: Slide,
         autoClose: 3000,
       });
 
@@ -171,6 +190,8 @@ export default function Auth() {
       "username",
       response.data.user.email
     );
+    sessionStorage.removeItem(SIGNUP_OTP_STEP_KEY);
+    sessionStorage.removeItem(SIGNUP_OTP_EMAIL_KEY);
 
     navigate("/dashboard");
 
@@ -178,7 +199,6 @@ export default function Auth() {
       position: "bottom-right",
       theme: "colored",
       type: "success",
-      transition: Slide,
       autoClose: 3000,
     });
   } catch (error: any) {
@@ -190,7 +210,6 @@ export default function Auth() {
       position: "bottom-right",
       theme:"dark",
       type: "warning",
-      transition: Slide,
       autoClose: 3000,
     });
   } finally {
@@ -216,14 +235,12 @@ export default function Auth() {
       toast.success("If the account exists, a verification code has been sent.", {
         position: "bottom-right",
         theme: "colored",
-        transition: Slide,
         autoClose: 3000,
       });
     } catch (error: any) {
       toast.error(error.response?.data?.message || "Could not request a verification code. Try again.", {
         position: "bottom-right",
         theme: "colored",
-        transition: Slide,
         autoClose: 3000,
       });
     } finally {
@@ -243,7 +260,6 @@ export default function Auth() {
       toast.error("The passwords do not match.", {
         position: "bottom-right",
         theme: "colored",
-        transition: Slide,
         autoClose: 3000,
       });
       return;
@@ -267,14 +283,12 @@ export default function Auth() {
       toast.success("Password reset successfully. You can now log in.", {
         position: "bottom-right",
         theme: "colored",
-        transition: Slide,
         autoClose: 3000,
       });
     } catch (error: any) {
       toast.error(error.response?.data?.message || "Could not reset your password. Check the code and try again.", {
         position: "bottom-right",
         theme: "colored",
-        transition: Slide,
         autoClose: 3000,
       });
     } finally {
@@ -334,7 +348,6 @@ export default function Auth() {
         position: "bottom-right",
         theme: "colored",
         type: "success",
-        transition: Slide,
         autoClose: 3000,
       });
     } catch (error: any) {
@@ -342,7 +355,6 @@ export default function Auth() {
         position: "bottom-right",
         theme: "colored",
         type: "error",
-        transition: Slide,
         autoClose: 3000,
       });
     } finally {
@@ -375,7 +387,6 @@ export default function Auth() {
         position: "bottom-right",
         theme: "colored",
         type: "success",
-        transition: Slide,
         autoClose: 3000,
       }
     );
@@ -388,7 +399,6 @@ export default function Auth() {
       position: "bottom-right",
       theme: "colored",
       type: "error",
-      transition: Slide,
       autoClose: 3000,
     });
   } finally {
@@ -504,7 +514,7 @@ export default function Auth() {
           >
             <div className="mb-5">
               {(isSignupOtpStep || isForgot) && (
-                <button type="button" onClick={isForgot ? goBackFromForgotPassword : () => setSignupStep("details")} className="mb-4 inline-flex min-h-9 items-center gap-1.5 rounded-lg pr-2 text-sm font-medium text-slate-500 transition hover:text-violet-700 dark:text-slate-400 dark:hover:text-violet-200">
+                <button type="button" onClick={isForgot ? goBackFromForgotPassword : returnToSignupDetails} className="mb-4 inline-flex min-h-9 items-center gap-1.5 rounded-lg pr-2 text-sm font-medium text-slate-500 transition hover:text-violet-700 dark:text-slate-400 dark:hover:text-violet-200">
                   <ArrowLeft size={16} /> {isForgot ? "Back" : "Edit your details"}
                 </button>
               )}
