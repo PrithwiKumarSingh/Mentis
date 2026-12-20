@@ -248,7 +248,7 @@ async function saveProfile(
       >
         <div className="p-3 sm:p-4">
           <div className="flex min-w-0 items-center gap-3 rounded-xl bg-slate-50 p-3 dark:bg-white/5">
-            <button
+            <motion.button
               type="button"
               onClick={() => { openProfileEditor(); setSettingsOpen(true); }}
               aria-label="Edit profile picture and name"
@@ -259,7 +259,7 @@ async function saveProfile(
                 <Pencil size={16} className="opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100" />
               </span>
               <span className="absolute -bottom-0.5 right-0 h-3.5 w-3.5 rounded-full border-2 border-white bg-green-500 dark:border-[#0C1227]" />
-            </button>
+            </motion.button>
             <div className="min-w-0">
               <h2 className="truncate font-semibold text-slate-900 dark:text-white">{user.name}</h2>
               <p className="truncate text-sm text-slate-500 dark:text-slate-400">{user.email}</p>
@@ -280,19 +280,20 @@ async function saveProfile(
           <div className="flex min-h-12 items-center gap-3 rounded-xl px-3 transition hover:bg-slate-100 dark:hover:bg-white/5">
             <TbWorldShare size={20} />
             <span className="flex-1">Stop sharing</span>
-            <button
+            <motion.button
               type="button"
               onClick={stopSharingBrain}
               aria-label={isSharing ? "Stop sharing brain" : "Enable brain sharing"}
               aria-pressed={isSharing}
-              className={`relative h-7 w-12 shrink-0 rounded-full p-1 transition-colors duration-200 ${isSharing ? "bg-emerald-500" : "bg-slate-300 dark:bg-slate-600"}`}
+              whileTap={{ scale: 0.94 }}
+              className={`relative h-7 w-12 shrink-0 rounded-full p-1 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0C1227] ${isSharing ? "bg-emerald-500" : "bg-slate-300 dark:bg-slate-600"}`}
             >
               <motion.span
                 animate={{ x: isSharing ? 20 : 0 }}
-                transition={{ type: "spring", stiffness: 500, damping: 32 }}
-                className="block h-5 w-5 rounded-full bg-white shadow"
+                transition={{ type: "spring", stiffness: 320, damping: 22, mass: 0.7 }}
+                className="block h-5 w-5 rounded-full bg-white shadow-sm ring-1 ring-black/5"
               />
-            </button>
+            </motion.button>
           </div>
 
           <div className="flex min-h-12 items-center gap-3 rounded-xl px-3 transition hover:bg-slate-100 dark:hover:bg-white/5">
@@ -311,16 +312,19 @@ async function saveProfile(
             <span className="flex-1">Dark mode</span>
             <motion.button
               type="button"
-              onClick={toggleTheme}
+              onClick={(event) => {
+                const bounds = event.currentTarget.getBoundingClientRect();
+                toggleTheme({ x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 });
+              }}
               aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
               aria-pressed={theme === "dark"}
               whileTap={{ scale: 0.94 }}
-              className={`relative h-7 w-12 shrink-0 rounded-full p-1 transition-colors duration-300 ${theme === "dark" ? "bg-[#5046E4]" : "bg-slate-300"}`}
+              className={`relative h-7 w-12 shrink-0 rounded-full p-1 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0C1227] ${theme === "dark" ? "bg-[#5046E4]" : "bg-slate-300"}`}
             >
               <motion.span
                 animate={{ x: theme === "dark" ? 20 : 0 }}
-                transition={{ type: "spring", stiffness: 500, damping: 32 }}
-                className="block h-5 w-5 rounded-full bg-white shadow"
+                transition={{ type: "spring", stiffness: 320, damping: 22, mass: 0.7 }}
+                className="block h-5 w-5 rounded-full bg-white shadow-sm ring-1 ring-black/5"
               />
             </motion.button>
           </div>
