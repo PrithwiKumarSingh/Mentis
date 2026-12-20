@@ -40,21 +40,9 @@
 import { Resend } from "resend";
 import { otpTemplate } from "../utils/otpTemplate";
 import { RESEND_API_KEY, EMAIL_FROM } from "../config/config";
+import { AppError } from "../utils/AppError";
 
-
-
-const resendApiKey = RESEND_API_KEY;
-const emailFrom = EMAIL_FROM;
-
-if (!resendApiKey) {
-  throw new Error("RESEND_API_KEY is missing");
-}
-
-if (!emailFrom) {
-  throw new Error("EMAIL_FROM is missing");
-}
-
-const resend = new Resend(resendApiKey);
+const resend = new Resend(RESEND_API_KEY);
 
 async function sendOtpEmail(
   email: string,
@@ -62,19 +50,33 @@ async function sendOtpEmail(
   subject: string,
   type: "signup" | "password-reset"
 ) {
-  const { data, error } = await resend.emails.send({
-    from: emailFrom,
-    to: [email],
-    subject,
-    html: otpTemplate(otp, type),
-  });
+  try {
+    const { data, error } = await resend.emails.send({
+      from: EMAIL_FROM!,
+      to: [email],
+      subject,
+      html: otpTemplate(otp, type),
+    });
 
-  if (error) {
-    console.error("Resend email error:", error);
-    throw new Error("Unable to send OTP email");
+    if (error) {
+      console.error("Resend error:", error);
+
+      throw new AppError(
+        error.message || "Unable to send OTP email",
+        502
+      );
+    }
+
+    return data;
+  } catch (error: any) {
+    console.error("Email sending failed:", error);
+
+    if (error instanceof AppError) {
+      throw error;
+    }
+
+    throw new AppError("Unable to send OTP email", 502);
   }
-
-  return data;
 }
 
 export function sendSignupOtp(email: string, otp: string) {
